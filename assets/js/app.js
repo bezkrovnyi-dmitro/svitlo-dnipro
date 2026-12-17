@@ -180,26 +180,65 @@ function renderHq() {
 }
 $('#hq').addEventListener('click', () => $('#mine').scrollIntoView({ behavior: 'smooth', block: 'start' }));
 
-/* ───────── усі черги ───────── */
+/* ───────── усі черги: картки ───────── */
 let allOp = null, allDay = 'today';
+const same = (op, a, b) => JSON.stringify(S.operators[op].queues[a]) === JSON.stringify(S.operators[op].queues[b]);
+/* черги оператора, згруповані за основним номером; підчерги з однаковим графіком — в одній картці */
+function groupsOf(op) {
+  const by = new Map();
+  for (const qk of queuesOf(op)) { const n = qk.split('.')[0]; if (!by.has(n)) by.set(n, []); by.get(n).push(qk); }
+  const out = [];
+  for (const [n, subs] of by) {
+    if (subs.every(q => same(op, subs[0], q))) out.push({ n, subs });
+    else subs.forEach(q => out.push({ n: q, subs: [q] }));
+  }
+  return out;
+}
+const fromStr = m => (m >= 1440 ? 'завтра о ' + hhmm(m - 1440) : 'о ' + hhmm(m));
+function qCard(op, g, date, nowMin, mineSet) {
+  const qk = g.subs[0], d = dayFor(op, qk, date), today = nowMin != null;
+  const mine = g.subs.some(q => mineSet.has(op + ':' + q));
+  let cls, head, sub;
+  if (!hasPlan(d)) { cls = 'none'; head = 'Графіка немає'; sub = statusText(d); }
+  else if (today) {
+    const s = stateNow(op, qk);
+    if (s.off) { cls = 'off'; head = 'Зараз світла немає'; sub = 'за графіком до ' + endStr(s.until); }
+    else if (s.maybe) { cls = 'on'; head = 'Можливе відключення'; sub = 'до ' + endStr(s.until); }
+    else { cls = 'on'; head = 'Зараз світло є'; sub = s.from != null ? 'наступне відключення ' + fromStr(s.from) : 'відключень більше немає'; }
+  } else {
+    const tot = d.off.filter(x => x[2] === 'Definite').reduce((a, x) => a + x[1] - x[0], 0);
+    cls = 'on'; head = d.off.length ? 'Без світла ' + dur(tot) : 'Без відключень'; sub = d.off.length ? 'відключень: ' + d.off.length : 'за графіком';
+  }
+  const chips = hasPlan(d) && d.off.length
+    ? `<p class="qlbl">${today ? 'Відключення сьогодні:' : 'Відключення завтра:'}</p><div class="qiv">${d.off.map(([a, b, t]) => `<span class="${t === 'Definite' ? '' : 'maybe'}${today && b <= nowMin ? ' past' : ''}"><small>з</small> ${hhmm(a)} <small>до</small> ${endStr(b)}</span>`).join('')}</div>`
+    : '';
+  const big = g.subs.length > 1 || op === 'cek' ? esc(g.n) : esc(qk);
+  return `<article class="qc ${cls}${mine ? ' mine' : ''}">
+    <div class="qh"><span class="qn"><b>${big}</b><small>черга</small></span><div><b class="qs">${esc(head)}</b><span>${esc(sub)}</span></div></div>
+    ${bar(d, nowMin)}${ticks()}
+    ${chips}
+    <div class="qsubs"><span>${g.subs.length > 1 ? 'Підчерги' : 'Черга'}</span>${g.subs.map(q => `<button type="button" data-q="${op}:${q}" title="Показати графік черги ${q}">${esc(q)}</button>`).join('')}${mine ? '<em>📍 ваша адреса</em>' : ''}</div>
+  </article>`;
+}
 function renderAll() {
   if (!S) return;
-  const k = kyiv(), mine = places.all();
+  const k = kyiv(), mine = places.all(), mineSet = new Set(mine.map(p => p.op + ':' + p.qk));
   if (!allOp) allOp = (mine[0] && mine[0].op) || 'dnem';
   $('#allOp').innerHTML = OPS.filter(o => S.operators[o]).map(o => `<button type="button" data-op="${o}" aria-selected="${o === allOp}">${esc(opShort(o))}</button>`).join('');
   $('#allDay').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === allDay)));
   const date = allDay === 'today' ? k.date : k.tomorrow, nowMin = allDay === 'today' ? k.min : null;
-  const ds = queuesOf(allOp).map(qk => [qk, dayFor(allOp, qk, date)]);
-  let h = `<p class="muted small" style="margin:6px 0 4px">${dayName(date)}</p>`;
-  if (!ds.some(([, d]) => hasPlan(d))) h += `<div class="wait">${esc(statusText(ds[0] && ds[0][1]))}</div>`;
-  else {
-    h += ds.map(([qk, d]) => `<div class="row${mine.some(p => p.op === allOp && p.qk === qk) ? ' mine' : ''}"><span class="k">${esc(qk)}</span>${bar(d, nowMin)}</div>`).join('');
-    h += `<div class="rowtick"><span></span>${ticks()}</div>`;
-  }
-  $('#allBody').innerHTML = h;
+  $('#allTitle').textContent = 'Усі черги ' + (allDay === 'today' ? 'сьогодні' : 'завтра');
+  const dn = dayName(date); $('#allDate').textContent = dn[0].toUpperCase() + dn.slice(1) + ' · ' + opShort(allOp);
+  const up = S.operators[allOp] && S.operators[allOp].updated;
+  $('#allChecked').textContent = up ? '✓ Оператор оновив графік ' + new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(up)) : '';
+  const gs = groupsOf(allOp);
+  $('#allBody').innerHTML = gs.some(g => hasPlan(dayFor(allOp, g.subs[0], date)))
+    ? gs.map(g => qCard(allOp, g, date, nowMin, mineSet)).join('')
+    : `<div class="wait">${esc(statusText(dayFor(allOp, gs[0] && gs[0].subs[0], date)))}</div>`;
 }
 $('#allOp').addEventListener('click', e => { const b = e.target.closest('button[data-op]'); if (b) { allOp = b.dataset.op; renderAll(); } });
 $('#allDay').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { allDay = b.dataset.v; renderAll(); } });
+$('#allBody').addEventListener('click', e => { const b = e.target.closest('button[data-q]'); if (b) { const [o, q] = b.dataset.q.split(':'); window.showAnswer(o, q, ''); } });
 
 /* ───────── джерело й час оновлення ───────── */
 function renderSrc() {

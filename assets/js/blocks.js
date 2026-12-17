@@ -32,50 +32,95 @@
     }
   })();
 
-  /* ── аварійне повідомлення ── */
+  /* ── аварійне повідомлення (data/alert.json: text, until, set) ── */
   (async function alertBox() {
     try {
       const a = await getJSON('data/alert.json?t=' + Date.now());
       if (!a || !a.text || (a.until && new Date(a.until) < new Date())) return;
+      const at = a.set ? new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit' }).format(new Date(a.set)) : '';
       const el = q1('#alert'); el.hidden = false;
-      el.innerHTML = `<div class="alertb" role="alert"><span aria-hidden="true">⚠️</span><p>${esc(a.text)}</p></div>`;
+      el.innerHTML = `<div class="alertb" role="alert"><span class="ai" aria-hidden="true">⚠️</span><div><b>${esc(a.text)}</b>${at ? `<small>Повідомлення сайту о ${at}</small>` : ''}</div></div>`;
     } catch (e) {}
   })();
 
+  /* ── світла немає не за графіком: оператори і міські служби ── */
+  (function sos() {
+    const op = q1('#opcall'), cs = q1('#csvc'); if (!op) return;
+    const OPC = [
+      ['dnem', 'ДТЕК Дніпровські електромережі', '0800301497', '0 800 301 497'],
+      ['cek', 'ЦЕК', '0800300015', '0 800 300 015'],
+    ];
+    const draw = () => {
+      const p = places.all()[0], first = p ? p.op : null;
+      const arr = first ? [...OPC].sort((a, b) => (b[0] === first) - (a[0] === first)) : OPC;
+      op.innerHTML = arr.map(([k, n, tel, show]) => `<a class="callb${k === first ? ' my' : ''}" href="tel:${tel}"><small>${n}${k === first ? ' · ваш оператор' : ''}</small><b>📞 ${show}</b></a>`).join('');
+    };
+    draw(); setInterval(draw, 60e3);
+    document.addEventListener('click', e => { if (e.target.closest('[data-act="save"],[data-act="remove"]')) setTimeout(draw, 50); });
+    const CS = [
+      ['🏙️', 'Гаряча лінія міськради', 'вода, тепло, ліфти, аварії · цілодобово', 'tel:1530', '1530', 'city'],
+      ['🔥', 'Газ — аварійна', 'запах газу, аварії', 'tel:104', '104', 'gas'],
+      ['🏠', 'Пункти незламності', 'тепло, зв’язок, зарядити телефон', 'https://nezlamnist.gov.ua/', 'мапа', 'nez'],
+    ];
+    cs.innerHTML = CS.map(([ic, n, d, href, show, c]) => `<a class="srow c-${c}" href="${href}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}><span class="ic" aria-hidden="true">${ic}</span><span><b>${n}</b><small>${d}</small></span><span class="nm">${href.startsWith('tel') ? '📞 ' : '🔗 '}${show}</span></a>`).join('');
+  })();
+
   /* ── погода (Open-Meteo, прямо з браузера) ── */
-  const WMO = c => c === 0 ? ['☀️', 'ясно'] : c === 1 ? ['🌤️', 'переважно ясно'] : c === 2 ? ['⛅', 'мінлива хмарність'] : c === 3 ? ['☁️', 'хмарно']
-    : c <= 48 ? ['🌫️', 'туман'] : c <= 57 ? ['🌦️', 'мряка'] : c <= 67 ? ['🌧️', c >= 66 ? 'крижаний дощ' : 'дощ'] : c <= 77 ? ['🌨️', 'сніг']
-    : c <= 82 ? ['🌧️', 'злива'] : c <= 86 ? ['🌨️', 'снігопад'] : ['⛈️', 'гроза'];
+  const WMO = c => c === 0 ? ['☀️', 'Ясно'] : c === 1 ? ['🌤️', 'Переважно ясно'] : c === 2 ? ['⛅', 'Мінлива хмарність'] : c === 3 ? ['☁️', 'Хмарно']
+    : c <= 48 ? ['🌫️', 'Туман'] : c <= 57 ? ['🌦️', 'Мряка'] : c <= 67 ? ['🌧️', c >= 66 ? 'Крижаний дощ' : 'Дощ'] : c <= 77 ? ['🌨️', 'Сніг']
+    : c <= 82 ? ['🌧️', 'Злива'] : c <= 86 ? ['🌨️', 'Снігопад'] : ['⛈️', 'Гроза'];
   (async function weather() {
     const el = q1('#wxw'); if (!el || !C.city) return;
     try {
       const u = `https://api.open-meteo.com/v1/forecast?latitude=${C.city.lat}&longitude=${C.city.lon}` +
-        '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day' +
-        '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=4&timezone=Europe%2FKyiv&wind_speed_unit=ms';
+        '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,is_day' +
+        '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&forecast_days=7&timezone=Europe%2FKyiv&wind_speed_unit=ms';
       const w = await getJSON(u), c = w.current, d = w.daily;
-      const t = v => (Math.round(v) > 0 ? '+' : '') + Math.round(v) + '°';
+      const t = v => (Math.round(v) > 0 ? '+' : Math.round(v) < 0 ? '−' : '') + Math.abs(Math.round(v)) + '°';
       const [ic, txt] = WMO(c.weather_code);
-      const icon = c.weather_code === 0 && !c.is_day ? '🌙' : ic;
-      const dn = i => i === 0 ? 'Сьогодні' : i === 1 ? 'Завтра' : new Intl.DateTimeFormat('uk-UA', { weekday: 'short', timeZone: 'UTC' }).format(new Date(d.time[i] + 'T12:00:00Z'));
+      const icon = c.weather_code <= 1 && !c.is_day ? '🌙' : ic;
+      const hm = s => s ? s.slice(11, 16) : '—';
+      const dn = i => i === 1 ? 'Завтра' : new Intl.DateTimeFormat('uk-UA', { weekday: 'short', timeZone: 'UTC' }).format(new Date(d.time[i] + 'T12:00:00Z')).replace(/^./, x => x.toUpperCase());
+      // попередження
+      const icy = d.temperature_2m_min[0] <= 1 && d.temperature_2m_max[0] >= -4 && (d.precipitation_probability_max[0] >= 30 || c.relative_humidity_2m >= 85 || [56, 57, 66, 67, 71, 73, 75, 77, 85, 86].includes(c.weather_code));
+      const warn = c.wind_gusts_10m >= 15 ? '💨 Сильний вітер — обережно біля дерев і рекламних щитів'
+        : icy ? '🧊 Може бути слизько — обережно на вулиці'
+        : c.apparent_temperature <= -12 ? '🥶 Сильний мороз — одягайтеся тепліше'
+        : d.temperature_2m_max[0] >= 32 ? '🥵 Спека — пийте воду й уникайте сонця вдень' : '';
       el.hidden = false;
-      el.innerHTML = `<div class="card wx"><div class="wxnow"><span class="wxi" aria-hidden="true">${icon}</span><div><b>${t(c.temperature_2m)}</b> <span class="muted">відчувається ${t(c.apparent_temperature)}</span><div>${C.city.name}: ${txt}, вітер ${Math.round(c.wind_speed_10m)} м/с</div></div></div>
-        <div class="wxd">${d.time.map((_, i) => { const [di] = WMO(d.weather_code[i]); return `<div><span>${dn(i)}</span><i aria-hidden="true">${di}</i><b>${t(d.temperature_2m_max[i])}</b><small>${t(d.temperature_2m_min[i])}</small>${d.precipitation_probability_max[i] >= 30 ? `<small class="pr">💧${d.precipitation_probability_max[i]}%</small>` : ''}</div>`; }).join('')}</div></div>`;
+      el.innerHTML = `<div class="card wx">
+        <div class="wxtop"><span class="wxi" aria-hidden="true">${icon}</span>
+          <div class="wxt"><b>${t(c.temperature_2m)}</b><span>${txt}, відчувається ${t(c.apparent_temperature)}</span></div>
+          <div class="wxday"><small>сьогодні</small><b>${t(d.temperature_2m_max[0])}</b><small>${t(d.temperature_2m_min[0])}</small></div></div>
+        ${warn ? `<div class="wxwarn">${warn}</div>` : ''}
+        <div class="wxdet"><span>🌬️ Вітер <b>${Math.round(c.wind_speed_10m)} м/с</b></span><span>💧 Вологість <b>${c.relative_humidity_2m}%</b></span>
+          <span>🌅 Світає <b>${hm(d.sunrise[0])}</b></span><span>🌇 Темніє <b>${hm(d.sunset[0])}</b></span></div>
+        <div class="wxd">${d.time.slice(1).map((_, j) => { const i = j + 1, [di] = WMO(d.weather_code[i]); return `<div><span>${dn(i)}</span><i aria-hidden="true">${di}</i><b>${t(d.temperature_2m_max[i])}</b><small>${t(d.temperature_2m_min[i])}</small><small class="pr">☂${d.precipitation_probability_max[i] ?? 0}%</small></div>`; }).join('')}</div>
+        <p class="wxsrc">☂ — імовірність дощу чи снігу · Погода в Дніпрі · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></div>`;
     } catch (e) {}
   })();
 
   /* ── курси валют (data/rates.json, оновлює GitHub Actions) ── */
   (async function rates() {
     const el = q1('#fxw'); if (!el) return;
-    try {
-      const r = await getJSON('data/rates.json?t=' + Date.now());
-      const f = n => n == null ? '—' : n.toFixed(2).replace('.', ',');
-      const diff = (a, b) => { if (a == null || b == null) return ''; const x = a - b; if (Math.abs(x) < .005) return ''; return `<small class="${x > 0 ? 'up' : 'dn'}">${x > 0 ? '▲' : '▼'}${f(Math.abs(x))}</small>`; };
-      const pair = p => p ? `<span class="p"><span>${f(p[0])}</span><i> / </i><span>${f(p[1])}</span></span>` : '—';
-      const row = (cc, flag) => `<tr><th>${flag} ${cc.toUpperCase()}</th><td><b>${f(r.nbu && r.nbu[cc])}</b> ${r.nbu ? diff(r.nbu[cc], r.nbu[cc + '_prev']) : ''}</td><td>${pair(r.privat && r.privat[cc])}</td><td>${pair(r.mono && r.mono[cc])}</td></tr>`;
+    let r;
+    try { r = await getJSON('data/rates.json?t=' + Date.now()); } catch (e) { return; }
+    const SRC = { privat: ['ПриватБанк', 'готівка у відділеннях'], mono: ['monobank', 'картка'] };
+    let src = SRC[store.get('fx-src')] && r[store.get('fx-src')] ? store.get('fx-src') : (r.privat ? 'privat' : 'mono');
+    const f = n => n == null ? '—' : n.toFixed(2).replace('.', ',');
+    const diff = (a, b) => { if (a == null || b == null) return ''; const x = a - b; if (Math.abs(x) < .005) return ''; return `<small class="${x > 0 ? 'up' : 'dn'}">${x > 0 ? '▲' : '▼'}${f(Math.abs(x))}</small>`; };
+    const draw = () => {
+      const b = r[src] || {};
+      // «Купити» — ціна, за якою банк продає; «Продати» — за якою купує
+      const row = (cc, sym, name) => `<div class="fxr"><span class="coin">${sym}</span><span class="fxn">${name}</span><b>${f(b[cc] && b[cc][1])}</b><b>${f(b[cc] && b[cc][0])}</b></div>`;
       el.hidden = false;
-      el.innerHTML = `<div class="card fx"><h2>Курс валют</h2><div class="fxt"><table><thead><tr><th></th><th>НБУ${r.nbu ? ' на ' + esc(r.nbu.date.slice(0, 5)) : ''}</th><th>ПриватБанк<small>купівля / продаж</small></th><th>monobank<small>купівля / продаж</small></th></tr></thead>
-        <tbody>${row('usd', '🇺🇸')}${row('eur', '🇪🇺')}</tbody></table></div></div>`;
-    } catch (e) {}
+      el.innerHTML = `<div class="card fx"><div class="fxh"><h2>Курс валют</h2><div class="seg">${Object.keys(SRC).filter(k => r[k]).map(k => `<button type="button" data-src="${k}" aria-selected="${k === src}">${SRC[k][0]}</button>`).join('')}</div></div>
+        <div class="fxr fxhead"><span></span><span></span><span>Купити</span><span>Продати</span></div>
+        ${row('usd', '$', 'Долар')}${row('eur', '€', 'Євро')}
+        <p class="fxsrc">${SRC[src][0]}, ${SRC[src][1]}${r.nbu ? ` · НБУ на ${esc(r.nbu.date.slice(0, 5))}: $ ${f(r.nbu.usd)} ${diff(r.nbu.usd, r.nbu.usd_prev)} · € ${f(r.nbu.eur)} ${diff(r.nbu.eur, r.nbu.eur_prev)}` : ''}</p></div>`;
+    };
+    el.addEventListener('click', e => { const b = e.target.closest('[data-src]'); if (b) { src = b.dataset.src; store.set('fx-src', src); draw(); } });
+    draw();
   })();
 
   /* ── де моя посилка ── */
@@ -187,14 +232,6 @@
     const tabs = q1('#phtabs'), list = q1('#phlist'); if (!tabs) return;
     // [назва, опис, номер для набору, як показати]
     const P = [
-      ['💡 Світло', [
-        ['ДТЕК Дніпровські електромережі', 'немає світла, аварії, графіки', '0800301497', '0 800 301 497'],
-        ['ЦЕК', 'немає світла, аварії (райони ЦЕК)', '0800300015', '0 800 300 015'],
-      ]],
-      ['🏙️ Місто', [
-        ['Гаряча лінія міської ради', 'вода, тепло, ліфти, комунальні аварії · цілодобово', '1530', '1530'],
-        ['Пункти незламності', 'адреси на мапі', null, 'nezlamnist.gov.ua', 'https://nezlamnist.gov.ua/'],
-      ]],
       ['👵 Пенсія, документи', [
         ['Пенсійний фонд', 'пенсія, субсидія', '0800503753', '0 800 503 753'],
         ['Податкова', 'ІПН, декларації, ФОП', '0800501007', '0 800 501 007'],

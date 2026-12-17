@@ -137,20 +137,6 @@ main>section{margin-top:16px}
 .bar.none{background:#e8ecf5}
 .ticks{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
 
-/* усі черги */
-.all-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.row{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;padding:5px 0}
-.row .k{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
-.row .bar{height:20px;border-radius:6px}
-.row.mine .k{color:var(--accent)}
-.row.mine .bar{box-shadow:0 0 0 2px var(--accent)}
-.rowtick{display:grid;grid-template-columns:52px 1fr;gap:10px}
-.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:12px 0 0;font-size:.9rem;color:var(--muted)}
-.lg{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:-8px}
-.lg.off{background:var(--off)}.lg.on{background:var(--on)}
-.lg.maybe{background:repeating-linear-gradient(-45deg,var(--maybe) 0 3px,#a9b1c8 3px 6px)}
-.wait{padding:14px;border-radius:12px;background:#eef1f8;color:var(--muted);margin-top:10px}
-
 /* підвал */
 .foot{background:var(--night);color:#c9d0e2;padding:22px 0 30px;font-size:.95rem}
 .foot a{color:var(--on)}
@@ -199,31 +185,6 @@ main>section:empty{display:none}
 .acl li:hover,.acl li.act{background:#eef1f8}
 .fbtns{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:14px}
 #manual .seg.wide{margin-top:8px}
-
-/* аварійне */
-.alertb{display:flex;gap:12px;align-items:flex-start;background:#fff1f0;border:2px solid #f3b4ae;border-radius:var(--r);padding:14px 16px}
-.alertb span{font-size:24px}
-.alertb p{margin:0;font-weight:600;white-space:pre-line}
-
-/* погода */
-.wx{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
-.wxnow{display:flex;gap:12px;align-items:center}
-.wxi{font-size:44px;line-height:1}
-.wxnow b{font-size:1.8rem;font-family:Unbounded,"Golos Text",sans-serif}
-.wxd{display:flex;gap:6px}
-.wxd>div{display:flex;flex-direction:column;align-items:center;min-width:66px;padding:6px 4px;border-radius:12px;background:#f4f6fb;font-size:.9rem}
-.wxd i{font-style:normal;font-size:22px}
-.wxd small{color:var(--muted)}
-.wxd .pr{color:var(--accent)}
-@media(max-width:520px){.wxd{width:100%}.wxd>div{flex:1;min-width:0}}
-
-/* курси */
-.fxt{overflow-x:auto;margin-top:10px}
-.fx table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.fx th,.fx td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
-.fx thead th{font-size:.85rem;color:var(--muted);font-weight:600}
-.fx thead small{display:block;font-weight:400}
-.fx .up{color:var(--bad)}.fx .dn{color:var(--ok)}
 
 /* посилка */
 .trkf{display:flex;gap:8px;margin-top:12px}
@@ -283,9 +244,6 @@ main>section:empty{display:none}
 /* підвал і телефони */
 .foot h2{color:#fff}
 .phones .muted{margin:6px 0 12px}
-.sos{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.sos a{display:flex;flex-direction:column;align-items:center;padding:10px 4px;border-radius:12px;background:#ffffff12;color:#f3f5fb;text-decoration:none;font-size:.8rem;text-align:center}
-.sos b{font-size:1.4rem;color:var(--on);font-family:Unbounded,"Golos Text",sans-serif}
 .phtabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px}
 .phtabs button{border:0;border-radius:999px;padding:7px 12px;background:#ffffff14;color:#dfe4f1;cursor:pointer;font-weight:600;font-size:.9rem}
 .phtabs button[aria-selected="true"]{background:var(--on);color:#141519}
@@ -295,6 +253,149 @@ main>section:empty{display:none}
 .ph small{display:block;color:#9aa5c0}
 .ph .nm{color:var(--on);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fmeta{margin-top:24px;padding-top:14px;border-top:1px solid #ffffff1a}
-@media(max-width:520px){.sos a{font-size:.7rem}.sos b{font-size:1.15rem}.ph{flex-direction:column;align-items:flex-start;gap:2px}}
-@media(max-width:520px){.fx th,.fx td{padding:7px 4px;font-size:.92rem}.fx .p{display:flex;flex-direction:column;line-height:1.25}.fx .p i{display:none}.fx thead small{display:none}}
-.fx .p i{font-style:normal}
+@media(max-width:520px){.ph{flex-direction:column;align-items:flex-start;gap:2px}}
+
+/* ═════════ ширина й колонки ═════════ */
+.top>.wrap{max-width:1240px}
+.page{max-width:1240px;padding-top:20px;padding-bottom:36px}
+main.page>section{margin-top:28px}
+main.page>section#alert{margin-top:0}
+.cols{display:flex;flex-direction:column;gap:16px}
+.col{display:contents}
+#mine{order:1}#fw{order:2}#ans{order:3}#sosw{order:4}#wxw{order:5}#fxw{order:6}#trk{order:7}#inst{order:8}#volt{order:9}#tips{order:10}#pwr{order:11}
+.cols section:empty,.cols section[hidden]{display:none}
+@media(min-width:1000px){
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:22px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:16px}
+}
+.card{border:1px solid #e3e7f0;border-radius:22px;padding:20px;box-shadow:0 1px 2px #0f1b330a,0 8px 28px #0f1b330b}
+
+/* об'ємні кнопки */
+.btn{box-shadow:0 3px 0 #050a16}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #050a16}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink),0 3px 0 var(--ink)}
+.btn.ghost:hover{background:#f6f7fb}
+.form input{border:2px solid var(--ink);border-radius:14px;padding:14px 16px;font-size:1.15rem}
+.form input:focus{border-color:var(--ink);box-shadow:0 0 0 4px var(--on)}
+#gps{width:100%;padding:13px}
+.fbtns{flex-direction:column;align-items:stretch}
+.fbtns .lnk{align-self:center}
+.form h2{font-size:1.35rem}
+
+/* ═════════ аварійний банер ═════════ */
+.alertb{display:flex;gap:14px;align-items:center;max-width:680px;margin:0 auto;background:#c62828;color:#fff;border-radius:18px;padding:14px 22px;box-shadow:0 8px 24px #c6282855}
+.alertb .ai{font-size:30px;line-height:1}
+.alertb b{display:block;font-size:1.15rem;white-space:pre-line}
+.alertb small{display:block;opacity:.85;margin-top:2px}
+
+/* ═════════ світла немає не за графіком ═════════ */
+.sosc h3{text-align:center;font-size:1.05rem;margin:18px 0 8px}
+.sosc h3:first-child{margin-top:0}
+.sosc>p{text-align:center;margin:0 0 12px}
+.opcall{display:grid;gap:10px}
+.callb{display:flex;flex-direction:column;align-items:center;padding:10px 12px;border-radius:14px;background:var(--on);color:#141519;text-decoration:none;box-shadow:inset 0 0 0 2px #141519,0 4px 0 #141519}
+.callb:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #141519,0 2px 0 #141519}
+.callb small{font-weight:600;opacity:.75}
+.callb b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+.callb:not(.my){background:#fff4c7}
+.e112{display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:14px;border:2px solid #6a2fb0;background:#f4eefb;color:#2b1a40;text-decoration:none;font-size:.92rem;font-weight:600}
+.e112 b{font-family:Unbounded,"Golos Text",sans-serif;font-size:1.8rem;color:#6a2fb0}
+.etiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.etiles a{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border-radius:14px;border:2px solid;text-decoration:none;font-size:.85rem;color:var(--ink)}
+.etiles b{font-family:Unbounded,"Golos Text",sans-serif;font-size:1.45rem}
+.t101{border-color:#d33;background:#fdeeee}.t101 b{color:#c62828}
+.t102{border-color:#1e63c9;background:#ecf3fd}.t102 b{color:#1e63c9}
+.t103{border-color:#2e8b3e;background:#edf7ef}.t103 b{color:#2e7d32}
+.t104{border-color:#e46b1c;background:#fdf1e8}.t104 b{color:#d35400}
+.csvc{display:grid;gap:8px}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #e3e7f0;border-left:5px solid;color:var(--ink);text-decoration:none}
+.srow .ic{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;background:#eef1f8;font-size:17px}
+.srow small{display:block;color:var(--muted);font-size:.85rem}
+.srow .nm{margin-left:auto;font-weight:700;white-space:nowrap}
+.c-city{border-left-color:#2457d6}.c-gas{border-left-color:#e46b1c}.c-nez{border-left-color:#1f9d55}
+
+/* ═════════ погода ═════════ */
+.wx{background:#1f2533;color:#f1f3f8;border-color:#1f2533}
+.wxtop{display:flex;align-items:center;gap:14px}
+.wxi{font-size:52px;line-height:1}
+.wxt{flex:1;min-width:0}
+.wxt b{display:block;font-family:Unbounded,"Golos Text",sans-serif;font-size:2.6rem;line-height:1}
+.wxt span{color:#c3c9d8}
+.wxday{text-align:right;display:flex;flex-direction:column;line-height:1.2}
+.wxday b{font-size:1.4rem}.wxday small{color:#aab2c5}
+.wxwarn{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--on);color:#141519;font-weight:700}
+.wxdet{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.wxdet span{padding:8px 12px;border-radius:12px;background:#ffffff12;color:#c9cfdd;font-size:.95rem}
+.wxdet b{color:#fff}
+.wxd{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+.wxd>div{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border-radius:12px;background:#ffffff10;font-size:.9rem}
+.wxd>div:first-child{background:#ffffff22}
+.wxd span{font-weight:700}
+.wxd i{font-style:normal;font-size:22px;margin:4px 0}
+.wxd b{font-size:1.05rem}
+.wxd small{color:#aab2c5}
+.wxd .pr{color:#9cc3ff}
+.wxsrc{margin:12px 0 0;font-size:.85rem;color:#98a1b6}
+.wxsrc a{color:#c9d4ff}
+
+/* ═════════ курси ═════════ */
+.fxh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fxh .seg button{padding:6px 10px;font-size:.85rem}
+.fxr{display:grid;grid-template-columns:40px 1fr 90px 90px;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.fxr b{text-align:right;font-size:1.25rem}
+.fxhead{border:0;padding:12px 0 0;color:var(--muted);font-weight:600}
+.fxhead span:nth-child(n+3){text-align:right}
+.fxr:last-of-type{border:0}
+.coin{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--on);font-weight:800;box-shadow:inset 0 0 0 2px #141519}
+.fxn{font-weight:600;font-size:1.1rem}
+.fxsrc{margin:6px 0 0;font-size:.88rem;color:var(--muted)}
+.fxsrc .up{color:var(--bad)}.fxsrc .dn{color:var(--ok)}
+@media(max-width:420px){.fxr{grid-template-columns:34px 1fr 72px 72px}.fxr b{font-size:1.1rem}}
+
+/* ═════════ усі черги: картки ═════════ */
+.all-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.all-head h2{font-size:clamp(1.4rem,3vw,1.9rem)}
+.all-head p{margin:4px 0 0}
+.all-head .ok{color:var(--ok);font-weight:600}
+.all-ctl{display:flex;gap:8px;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:12px 0 0;font-size:.9rem;color:var(--muted)}
+.lg{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:-10px;box-shadow:inset 0 0 0 1px #0000002a}
+.lg.on{background:#fff6cc}.lg.off{background:#151b2d}
+.lg.maybe{background:repeating-linear-gradient(-45deg,#f0a43a 0 3px,#ffd9a0 3px 6px)}
+.wait{padding:16px;border-radius:16px;background:#eef1f8;color:var(--muted);margin-top:14px}
+.qcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-top:14px}
+.qc{display:flex;flex-direction:column;border-radius:22px;padding:16px;background:#ffd84d;color:#141519;box-shadow:0 2px 0 #00000014}
+.qc.off{background:var(--night);color:#f3f5fb}
+.qc.none{background:#e9edf5}
+.qc.mine{box-shadow:0 0 0 3px var(--accent),0 6px 20px #2457d633}
+.qh{display:flex;gap:12px;align-items:center;min-height:84px}
+.qn{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;height:62px;padding:0 6px;border-radius:14px;background:#0000001a}
+.qn b{font-family:Unbounded,"Golos Text",sans-serif;font-size:1.6rem;line-height:1}
+.qn small{font-size:.72rem;font-weight:700;margin-top:3px}
+.qc.off .qn{background:#ffffff17;color:var(--on)}
+.qs{display:block;font-size:1.12rem}
+.qh span{line-height:1.3}
+.qc .bar{height:16px;border-radius:999px;background:#fff6cc;margin-top:12px;box-shadow:inset 0 0 0 1px #00000024}
+.qc .bar i{background:#151b2d}
+.qc .bar i.maybe{background:repeating-linear-gradient(-45deg,#f0a43a 0 4px,#ffd9a0 4px 8px)}
+.qc .bar .now{background:#e53935;box-shadow:none;width:2.5px}
+.qc .ticks{color:inherit;opacity:.7}
+.qlbl{margin:12px 0 6px;font-size:.92rem;opacity:.85}
+.qiv{display:flex;flex-wrap:wrap;gap:6px}
+.qiv span{padding:5px 10px;border-radius:10px;background:#151b2d;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.qiv small{font-weight:400;opacity:.75}
+.qiv .maybe{background:#f0a43a;color:#141519}
+.qiv .past{opacity:.4;text-decoration:line-through}
+.qc.off .qiv span{background:var(--on);color:#141519}
+.qc.off .qiv .maybe{background:#f0a43a}
+.qsubs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:auto;padding-top:12px;border-top:1px solid #00000020;font-weight:700}
+.qiv{margin-bottom:14px}
+.qc.off .qsubs{border-color:#ffffff25}
+.qsubs button{border:0;border-radius:9px;padding:4px 10px;background:#151b2d;color:var(--on);font-weight:700;cursor:pointer}
+.qc.off .qsubs button{background:var(--on);color:#141519}
+.qsubs em{font-style:normal;margin-left:auto;font-size:.9rem}
+
+/* ═════════ поділитися на всю ширину ═════════ */
+#share .thx{text-align:center}
+#share .shr{justify-content:center}
+#share .thx p{max-width:640px;margin-inline:auto}
