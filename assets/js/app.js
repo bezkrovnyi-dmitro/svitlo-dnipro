@@ -122,7 +122,7 @@ function placeCard(p, mode, idx) {
 function renderMine() {
   const el = $('#mine'); if (!el || !S) return;
   const a = places.all();
-  el.innerHTML = a.length ? `<h2 class="sect">Мої адреси</h2>` + a.map((p, i) => placeCard(p, 'mine', i)).join('') : '';
+  el.innerHTML = a.length ? `<div class="secth"><h2>Мої адреси</h2><span class="muted">${a.length} ${a.length === 1 ? 'адреса' : a.length < 5 ? 'адреси' : 'адрес'}</span></div><div class="mgrid${a.length === 1 ? ' one' : ''}">` + a.map((p, i) => placeCard(p, 'mine', i)).join('') + '</div>' : '';
   $('#fwh').textContent = a.length ? 'Додати ще адресу' : 'Знайдіть свою чергу';
   renderHq();
 }
