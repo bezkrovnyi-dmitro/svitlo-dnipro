@@ -22,14 +22,7 @@
   /* ── посилання на чат і баночку в шапці (з config.js) ── */
   (function chips() {
     const h = q1('#hchips'); if (!h) return;
-    if (C.chat) h.insertAdjacentHTML('beforeend', `<a class="chip" href="${esc(C.chat)}" target="_blank" rel="noopener"><i aria-hidden="true">💬</i>Чат сусідів</a>`);
     if (C.donate) h.insertAdjacentHTML('beforeend', `<a class="chip" href="${esc(C.donate)}" target="_blank" rel="noopener"><i class="beat" aria-hidden="true">💛</i>Підтримати</a>`);
-    const d = q1('#don');
-    if (d && C.donate) {
-      d.hidden = false;
-      d.innerHTML = `<p>Сайт можна підтримати — навіть 20&nbsp;₴ допомагають платити за сервери.</p><div class="donb">` +
-        [20, 50, 100].map(a => `<a class="btn" href="${esc(C.donate)}?a=${a}" target="_blank" rel="noopener">${a}&nbsp;₴</a>`).join('') + `</div>`;
-    }
   })();
 
   /* ── аварійне повідомлення (data/alert.json: text, until, set) ── */
@@ -88,19 +81,27 @@
         : c.apparent_temperature <= -12 ? '🥶 Сильний мороз — одягайтеся тепліше'
         : d.temperature_2m_max[0] >= 32 ? '🥵 Спека — пийте воду й уникайте сонця вдень' : '';
       const hrs = (w.hourly && w.hourly.time || []).map((tm, i) => ({ tm, i })).filter((x, k) => k > 0 && k % 3 === 0).slice(0, 8);
+      const ws = Math.round(c.wind_speed_10m);
+      const windTxt = ws < 2 ? 'майже без вітру' : ws < 5 ? 'слабкий' : ws < 9 ? 'помірний' : ws < 14 ? 'сильний' : 'дуже сильний';
+      const rain = p => p >= 20 ? `<small class="pr">опади ${p}%</small>` : `<small class="pr no">без опадів</small>`;
+      const dm = i => new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(d.time[i] + 'T12:00:00Z'));
       el.hidden = false;
       el.innerHTML = `<div class="card wx">
+        <header class="ch"><span class="chi" aria-hidden="true">🌤️</span><div><h2>Погода в Дніпрі</h2><p>Зараз і на тиждень</p></div></header>
         <div class="wxtop"><span class="wxi" aria-hidden="true">${icon}</span>
-          <div class="wxt"><b>${t(c.temperature_2m)}</b><span>${txt}, відчувається ${t(c.apparent_temperature)}</span></div>
-          <div class="wxday"><small>сьогодні</small><b>${t(d.temperature_2m_max[0])}</b><small>${t(d.temperature_2m_min[0])}</small></div></div>
+          <div class="wxt"><small>Зараз</small><b>${t(c.temperature_2m)}</b><span>${txt}</span><span class="fl">Відчувається як ${t(c.apparent_temperature)}</span></div>
+          <div class="wxday"><small>Сьогодні</small><span>вдень <b>${t(d.temperature_2m_max[0])}</b></span><span>вночі <b>${t(d.temperature_2m_min[0])}</b></span></div></div>
         ${warn ? `<div class="wxwarn">${warn}</div>` : ''}
-        <div class="wxdet"><span>🌬️ Вітер <b>${Math.round(c.wind_speed_10m)} м/с</b></span><span>💧 Вологість <b>${c.relative_humidity_2m}%</b></span>
-          <span>🌅 Світає <b>${hm(d.sunrise[0])}</b></span><span>🌇 Темніє <b>${hm(d.sunset[0])}</b></span></div>
-        <p class="wxlbl">Найближча доба</p>
-        <div class="wxh">${hrs.map(({ tm, i }) => { const h = w.hourly, [hi] = WMO(h.weather_code[i]); return `<div><span>${tm.slice(11, 16)}</span><i aria-hidden="true">${h.weather_code[i] <= 1 && !h.is_day[i] ? '🌙' : hi}</i><b>${t(h.temperature_2m[i])}</b>${h.precipitation_probability[i] >= 20 ? `<small>☂${h.precipitation_probability[i]}%</small>` : ''}</div>`; }).join('')}</div>
-        <p class="wxlbl">Наступні дні</p>
-        <div class="wxd">${d.time.slice(1).map((_, j) => { const i = j + 1, [di] = WMO(d.weather_code[i]); return `<div><span>${dn(i)}</span><i aria-hidden="true">${di}</i><b>${t(d.temperature_2m_max[i])}</b><small>${t(d.temperature_2m_min[i])}</small><small class="pr">☂${d.precipitation_probability_max[i] ?? 0}%</small></div>`; }).join('')}</div>
-        <p class="wxsrc">☂ — імовірність дощу чи снігу · Погода в Дніпрі · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></div>`;
+        <div class="wxdet">
+          <span><small>🌬️ Вітер</small><b>${ws} м/с</b><em>${windTxt}</em></span>
+          <span><small>💧 Вологість</small><b>${c.relative_humidity_2m}%</b></span>
+          <span><small>🌅 Схід сонця</small><b>${hm(d.sunrise[0])}</b></span>
+          <span><small>🌇 Захід сонця</small><b>${hm(d.sunset[0])}</b></span></div>
+        <h3 class="wxlbl">Найближчі години</h3>
+        <div class="wxh">${hrs.map(({ tm, i }) => { const h = w.hourly, [hi] = WMO(h.weather_code[i]); return `<div><span>${tm.slice(11, 16)}</span><i aria-hidden="true">${h.weather_code[i] <= 1 && !h.is_day[i] ? '🌙' : hi}</i><b>${t(h.temperature_2m[i])}</b>${h.precipitation_probability[i] >= 20 ? `<small class="pr">опади ${h.precipitation_probability[i]}%</small>` : ''}</div>`; }).join('')}</div>
+        <h3 class="wxlbl">Наступні дні</h3>
+        <div class="wxd">${d.time.slice(1).map((_, j) => { const i = j + 1, [di, dt] = WMO(d.weather_code[i]); return `<div title="${dt}"><span>${dn(i)}</span><small class="dt">${dm(i)}</small><i aria-hidden="true">${di}</i><b>${t(d.temperature_2m_max[i])}</b><small>вночі ${t(d.temperature_2m_min[i])}</small>${rain(d.precipitation_probability_max[i] ?? 0)}</div>`; }).join('')}</div>
+        <p class="wxsrc">«Опади» — імовірність дощу чи снігу. Дані: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></div>`;
     } catch (e) { el.innerHTML = '<div class="card wx"><p>Не вдалося завантажити погоду.</p></div>'; }
   })();
 
@@ -157,13 +158,17 @@
     const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     const no = +store.get('inst-no') || 0;
     if (standalone || Date.now() < no) return;
+    // блок видно завжди (поки сайт не встановлено й людина не натиснула «Не треба»)
     let evt = null;
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
-    addEventListener('beforeinstallprompt', e => { e.preventDefault(); evt = e; box.hidden = false; });
-    if (ios) box.hidden = false;
+    box.hidden = false;
+    const how = q1('#instHow');
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (ios && how) how.classList.add('ios-first');
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); evt = e; });
+    addEventListener('appinstalled', () => { box.hidden = true; });
     q1('#instGo').addEventListener('click', async () => {
       if (evt) { evt.prompt(); const r = await evt.userChoice; if (r.outcome === 'accepted') box.hidden = true; evt = null; }
-      else q1('#instIos').hidden = false;
+      else if (how) { how.hidden = !how.hidden; }
     });
     q1('#instNo').addEventListener('click', () => { store.set('inst-no', String(Date.now() + 60 * 864e5)); box.hidden = true; });
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -202,23 +207,90 @@
     el.addEventListener('change', show); show();
   })();
 
-  /* ── поділитися ── */
-  const shareTo = (text, url) => {
-    const t = encodeURIComponent(text), u = encodeURIComponent(url);
-    return `<a class="sb st" href="https://t.me/share/url?url=${u}&text=${t}" target="_blank" rel="noopener">Telegram</a>
-      <a class="sb sv" href="viber://forward?text=${encodeURIComponent(text + ' ' + url)}">Viber</a>
-      ${navigator.share ? '<button type="button" class="sb so" data-act="native">Інші програми</button>' : ''}
-      <button type="button" class="sb sc" data-act="copy">Скопіювати посилання</button>`;
-  };
-  (function shareBlock() {
-    const el = q1('#shr'); if (!el) return;
-    const text = 'Графік відключень світла в Дніпрі за адресою — коли буде світло сьогодні й завтра:';
-    el.innerHTML = shareTo(text, siteUrl());
-    el.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.act === 'copy') copy(siteUrl());
-      if (b.dataset.act === 'native') navigator.share({ title: 'Світло Дніпро', text, url: siteUrl() }).catch(() => {});
-    });
+  /* ── кнопка «Чат сусідів» у шапці (посилання на Telegram-групу — CONFIG.chat) ── */
+  (function chatBtn() {
+    const a = q1('#hchat'); if (!a) return;
+    if (C.chat) { a.href = C.chat; return; }
+    a.removeAttribute('target');
+    a.addEventListener('click', e => { e.preventDefault(); toast('Чат сусідів скоро з’явиться'); });
+  })();
+
+  /* ── транспорт (data/transport.json) ── */
+  (async function transport() {
+    const body = q1('#trBody'); if (!body) return;
+    let T;
+    try { T = await getJSON('data/transport.json'); } catch (e) { body.innerHTML = '<p class="muted">Не вдалося завантажити маршрути.</p>'; return; }
+    q1('#trMap').href = T.links.map; q1('#trOp').href = T.links.operator;
+    let kind = 'tram';
+    const q = q1('#trQ');
+    const norm = s => String(s).toLowerCase().replace(/[’'`ʼ«»]/g, '');
+    const draw = () => {
+      q1('#trKind').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.k === kind)));
+      q.hidden = kind === 'bus';
+      if (kind === 'bus') {
+        body.innerHTML = `<div class="busbox"><span aria-hidden="true">🚌</span><div><b>Автобусів і маршруток у Дніпрі понад сотню</b><p>Маршрути часто змінюються, тому дивіться їх у EasyWay: там видно номери, зупинки й де зараз автобус. Вони ходять і тоді, коли немає світла.</p>
+          <a class="btn" href="${esc(T.links.map)}" target="_blank" rel="noopener">Відкрити маршрути на карті</a></div></div>`;
+        q1('#trSrc').textContent = '';
+        return;
+      }
+      const s = norm(q.value.trim());
+      const rows = T[kind].filter(r => !s || norm(r[0]) === s || norm(r[1] + ' ' + r[2]).includes(s));
+      body.innerHTML = rows.length ? rows.map(([n, a, b, note]) => `<div class="rt ${kind}"><span class="rn">${esc(n)}</span><span class="rw"><b>${esc(a)}${a === b ? '' : ` <i aria-hidden="true">→</i> ${esc(b)}`}</b>${note ? `<small>${esc(note)}</small>` : ''}</span></div>`).join('')
+        : `<p class="muted">Нічого не знайдено. Спробуйте інший номер або назву зупинки.</p>`;
+      q1('#trSrc').textContent = 'Перелік — за даними Вікіпедії, рух може змінюватися. Актуально — в EasyWay і в перевізника.';
+    };
+    q1('#trKind').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) { kind = b.dataset.k; draw(); } });
+    q.addEventListener('input', draw);
+    draw();
+    // стан електротранспорту залежить від аварійних відключень
+    const st = q1('#trState');
+    const state = () => {
+      const em = window.emergOps ? window.emergOps() : [];
+      st.className = 'trstate ' + (em.length ? 'bad' : 'ok');
+      st.innerHTML = em.length
+        ? '<b>⚠️ Зараз аварійні відключення</b><span>Трамваї й тролейбуси можуть не курсувати — плануйте поїздку автобусом чи маршруткою.</span>'
+        : '<b>✓ Аварійних відключень зараз немає</b><span>Електротранспорт має ходити за звичайним розкладом.</span>';
+    };
+    const prev = window.onSchedule;
+    window.onSchedule = () => { prev && prev(); state(); };
+    state();
+  })();
+
+  /* ── гороскоп: жартівливий, складається з фраз за датою й знаком (без зовнішніх сервісів) ── */
+  (function horoscope() {
+    const zod = q1('#zod'), out = q1('#horoTxt'); if (!zod) return;
+    const Z = [['aries', '♈', 'Овен', '21.03–19.04'], ['taurus', '♉', 'Телець', '20.04–20.05'], ['gemini', '♊', 'Близнюки', '21.05–20.06'],
+      ['cancer', '♋', 'Рак', '21.06–22.07'], ['leo', '♌', 'Лев', '23.07–22.08'], ['virgo', '♍', 'Діва', '23.08–22.09'],
+      ['libra', '♎', 'Терези', '23.09–22.10'], ['scorpio', '♏', 'Скорпіон', '23.10–21.11'], ['sagittarius', '♐', 'Стрілець', '22.11–21.12'],
+      ['capricorn', '♑', 'Козеріг', '22.12–19.01'], ['aquarius', '♒', 'Водолій', '20.01–18.02'], ['pisces', '♓', 'Риби', '19.02–20.03']];
+    const A = ['День почнеться спокійно — і це вже добрий знак.', 'Зранку може бути метушливо, але до обіду все владнається.', 'Сьогодні вам вдасться те, що давно відкладали.',
+      'Зірки радять не поспішати: найкраще прийде саме.', 'День обіцяє приємну несподіванку.', 'Енергії сьогодні більше, ніж зазвичай, — використайте її з розумом.',
+      'Сьогодні добре вдаються справи, які робите разом з іншими.', 'Невелика перерва в середині дня допоможе зберегти сили до вечора.', 'День вдалий для нових починань, навіть маленьких.',
+      'Можливо, доведеться змінити плани — але на краще.'];
+    const B = ['Добре слово сусіда чи колеги підніме настрій.', 'Хтось із близьких чекає на ваш дзвінок.', 'Гарний час, щоб навести лад у дрібницях.',
+      'Не беріть на себе забагато — розподіліть справи.', 'Ваша порада сьогодні комусь дуже допоможе.', 'Довіртеся інтуїції у виборі — вона не підведе.',
+      'Вечір вдалий для теплої розмови за чаєм.', 'Корисно буде пройтися пішки й подихати свіжим повітрям.', 'Сьогодні варто більше слухати, ніж говорити.',
+      'Маленька покупка для дому принесе радість.'];
+    const C = ['Поки є світло — зарядіть павербанк, і день пройде без сюрпризів.', 'Тримайте ліхтарик під рукою — і жодна темрява не страшна.', 'Наберіть термос гарячого чаю: затишок гарантовано.',
+      'Свічки сьогодні — для романтики, а не через графік. Сподіваємося!', 'Заплануйте важливе на години зі світлом — усе встигнете.', 'Плед і добра книжка — ваш найкращий план на вечір.',
+      'Усміхніться сусідам у ліфті — але краще йдіть сходами.', 'Світло повернеться — а гарний настрій нехай лишається завжди.'];
+    const COL = ['жовтий', 'блакитний', 'зелений', 'теплий помаранчевий', 'білий', 'бузковий', 'синій', 'бірюзовий'];
+    const hash = s => { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+    const k = kyiv();
+    const dn = dayName(k.date);
+    q1('#horoDate').textContent = dn[0].toUpperCase() + dn.slice(1) + ' · для гарного настрою';
+    let cur = store.get('zodiac');
+    const draw = () => {
+      zod.innerHTML = Z.map(([id, s, n]) => `<button type="button" data-z="${id}" aria-selected="${id === cur}" title="${n}"><i aria-hidden="true">${s}</i><span>${n}</span></button>`).join('');
+      const z = Z.find(x => x[0] === cur); if (!z) return;
+      const h = hash(k.date + z[0]), p = (arr, sh) => arr[(h >>> sh) % arr.length];
+      const stars = 3 + (h % 3);
+      out.innerHTML = `<div class="hz"><span class="hs" aria-hidden="true">${z[1]}</span><div><b>${z[2]}</b><small>${z[3]}</small></div><span class="hst" title="Настрій дня: ${stars} з 5">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</span></div>
+        <p>${p(A, 0)} ${p(B, 5)}</p><p class="hc">💡 ${p(C, 10)}</p>
+        <p class="hm">Колір дня: <b>${p(COL, 15)}</b> · Щасливе число: <b>${1 + (h >>> 20) % 9}</b></p>`;
+    };
+    zod.addEventListener('click', e => { const b = e.target.closest('button[data-z]'); if (b) { cur = b.dataset.z; store.set('zodiac', cur); draw(); } });
+    draw();
   })();
 
   /* графік черги текстом — для «Надіслати сусідам» */

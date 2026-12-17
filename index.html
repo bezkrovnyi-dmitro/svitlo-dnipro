@@ -22,9 +22,14 @@
 <header class="top">
   <div class="stars" id="stars" aria-hidden="true"></div>
   <div class="wrap">
-    <button type="button" class="fsz" id="fsz" aria-pressed="false" title="Більший шрифт">
-      <span aria-hidden="true">Aa</span><span class="fl">Більший шрифт</span>
-    </button>
+    <div class="hbtns">
+      <button type="button" class="fsz" id="fsz" aria-pressed="false" title="Більший шрифт">
+        <span aria-hidden="true">Aa</span><span class="fl">Більший шрифт</span>
+      </button>
+      <a class="fsz hchat" id="hchat" href="#" target="_blank" rel="noopener" title="Чат сусідів у Telegram">
+        <span aria-hidden="true">💬</span><span class="fl">Чат сусідів</span>
+      </a>
+    </div>
     <h1><a class="home" href="./" title="Оновити сторінку">
       <svg class="bulb" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><defs><radialGradient id="bulbGlow"><stop offset=".35" stop-color="#ffd23f" stop-opacity=".55"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient></defs><circle cx="16" cy="15" r="15" fill="url(#bulbGlow)"/><path d="M16 4a10 10 0 0 0-6 18c1.4 1.1 2 2.4 2 4v1h8v-1c0-1.6.6-2.9 2-4A10 10 0 0 0 16 4z" fill="#ffd23f"/><path d="M13 22c0-3 1-5 3-8 2 3 3 5 3 8" fill="none" stroke="#b07d00" stroke-width="1.6" stroke-linecap="round"/><path d="M12 29h8M12.5 32h7M14 35h4" stroke="#c9cdd8" stroke-width="2.2" stroke-linecap="round"/></svg>
       Світло <span>Дніпро</span></a></h1>
@@ -40,7 +45,10 @@
   <div class="tabsin">
     <a href="#home" data-tab="home"><i aria-hidden="true">🏠</i><span>Моя черга</span></a>
     <a href="#schedule" data-tab="schedule"><i aria-hidden="true">📊</i><span>Графік</span></a>
-    <a href="#city" data-tab="city"><i aria-hidden="true">🌤️</i><span>Місто</span></a>
+    <a href="#weather" data-tab="weather"><i aria-hidden="true">🌤️</i><span>Погода</span></a>
+    <a href="#city" data-tab="city"><i aria-hidden="true">🏙️</i><span>Місто</span></a>
+    <a href="#transport" data-tab="transport"><i aria-hidden="true">🚋</i><span>Транспорт</span></a>
+    <a href="#horo" data-tab="horo"><i aria-hidden="true">✨</i><span>Гороскоп</span></a>
     <a href="#help" data-tab="help"><i aria-hidden="true">💡</i><span>Поради</span></a>
     <a href="#tel" data-tab="tel"><i aria-hidden="true">📞</i><span>Телефони</span></a>
   </div>
@@ -49,6 +57,8 @@
 <main class="wrap page">
   <!-- аварійне повідомлення (data/alert.json) -->
   <section id="alert" hidden></section>
+  <!-- світло не за графіком: аварійні відключення за даними YASNO -->
+  <section id="emerg" hidden></section>
 
   <!-- ═══════════ Моя черга ═══════════ -->
   <div class="tab" data-tab="home">
@@ -108,6 +118,27 @@
 
     <!-- відповідь: графік для знайденої адреси чи черги -->
     <section id="ans" aria-live="polite"></section>
+
+    <!-- додати на екран телефону -->
+    <section id="inst" hidden>
+      <div class="card inst">
+        <header class="ch"><span class="chi c-yellow" aria-hidden="true">📲</span><div><h2>Додайте на екран телефону</h2><p>Значок на телефоні — натиснули й одразу бачите свою чергу. Працює й без інтернету.</p></div></header>
+        <div class="instb">
+          <button type="button" class="btn" id="instGo">Додати на екран</button>
+          <button type="button" class="lnk" id="instNo">Не треба</button>
+        </div>
+        <div class="insthow" id="instHow" hidden>
+          <div><h3>iPhone (Safari)</h3><ol>
+            <li>Натисніть <b>«Поділитися»</b> <span aria-hidden="true">⬆️</span> внизу екрана.</li>
+            <li>Виберіть <b>«На екран „Додому“»</b>.</li>
+            <li>Натисніть <b>«Додати»</b>.</li></ol></div>
+          <div><h3>Android (Chrome)</h3><ol>
+            <li>Натисніть меню <b>⋮</b> угорі праворуч.</li>
+            <li>Виберіть <b>«Додати на головний екран»</b> або <b>«Встановити додаток»</b>.</li>
+            <li>Підтвердьте — значок з’явиться на екрані.</li></ol></div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- ═══════════ Графік ═══════════ -->
@@ -130,23 +161,18 @@
       <p class="legend"><i class="lg on"></i>світло є <i class="lg off"></i>вимикають за графіком <i class="lg maybe"></i>можливе відключення</p>
       <div class="qcards" id="allBody"></div>
     </section>
+  </div>
 
-    <section id="share">
-      <div class="card thx">
-        <header class="ch"><span class="chi c-yellow" aria-hidden="true">📤</span><div><h2>Розкажіть сусідам</h2><p>Сайт безкоштовний, без реклами й cookies</p></div></header>
-        <p>Одне повідомлення в чат будинку — і всі знатимуть, коли буде світло.</p>
-        <div class="shr" id="shr"></div>
-        <div class="don" id="don" hidden></div>
-      </div>
-    </section>
+  <!-- ═══════════ Погода ═══════════ -->
+  <div class="tab" data-tab="weather" hidden>
+    <section id="wxw"><div class="card wx loading">Завантажуємо погоду…</div></section>
   </div>
 
   <!-- ═══════════ Місто ═══════════ -->
   <div class="tab" data-tab="city" hidden>
-    <div class="grid-city">
-      <section id="wxw" class="gw"><div class="card wx loading">Завантажуємо погоду…</div></section>
-      <section id="fxw" class="gf"><div class="card loading">Завантажуємо курси…</div></section>
-      <section id="trk" class="gt">
+    <div class="row2">
+      <section id="fxw"><div class="card loading">Завантажуємо курси…</div></section>
+      <section id="trk">
         <div class="card">
           <header class="ch"><span class="chi c-orange" aria-hidden="true">📦</span><div><h2>Де моя посилка?</h2><p>Нова пошта й Укрпошта</p></div></header>
           <form class="trkf" id="trkf">
@@ -160,22 +186,51 @@
     </div>
   </div>
 
-  <!-- ═══════════ Поради ═══════════ -->
-  <div class="tab" data-tab="help" hidden>
-    <section id="inst" hidden>
-      <div class="card inst">
-        <header class="ch"><span class="chi c-yellow" aria-hidden="true">📲</span><div><h2>Додайте на екран телефону</h2><p>Значок на телефоні — натиснули й бачите свою чергу. Працює й без інтернету.</p></div></header>
-        <div class="instb">
-          <button type="button" class="btn" id="instGo">Додати на екран</button>
-          <button type="button" class="lnk" id="instNo">Не треба</button>
-        </div>
-        <ol class="ios" id="instIos" hidden>
-          <li>Натисніть кнопку <b>«Поділитися»</b> внизу екрана.</li>
-          <li>Прокрутіть і виберіть <b>«На екран „Додому“»</b>.</li>
-          <li>Натисніть <b>«Додати»</b>.</li>
-        </ol>
+  <!-- ═══════════ Гороскоп ═══════════ -->
+  <div class="tab" data-tab="horo" hidden>
+    <section id="horo">
+      <div class="card horo">
+        <header class="ch"><span class="chi c-purple" aria-hidden="true">✨</span><div><h2>Гороскоп на сьогодні</h2><p id="horoDate">Для гарного настрою — не сприймайте надто серйозно</p></div></header>
+        <div class="zod" id="zod" role="tablist" aria-label="Знак зодіаку"></div>
+        <div class="horotxt" id="horoTxt"><p class="muted">Оберіть свій знак — ми його запам’ятаємо.</p></div>
       </div>
     </section>
+  </div>
+
+  <!-- ═══════════ Транспорт ═══════════ -->
+  <div class="tab" data-tab="transport" hidden>
+    <section id="trans">
+      <div class="all-head"><div><h2>Транспорт Дніпра</h2><p class="muted">Трамваї, тролейбуси, автобуси й маршрутки</p></div></div>
+      <div class="trtop">
+        <div class="card trpow" id="trPow">
+          <header class="ch"><span class="chi c-blue" aria-hidden="true">⚡</span><div><h2>Електротранспорт і відключення</h2><p>Що ходить, коли немає світла</p></div></header>
+          <p>Трамваї й тролейбуси живляться від міської електромережі. Під час аварійних відключень вони можуть зупинятися — тоді виручають <b>автобуси й маршрутки</b>, вони від світла не залежать.</p>
+          <div class="trstate" id="trState"></div>
+        </div>
+        <div class="card trlinks">
+          <header class="ch"><span class="chi c-green" aria-hidden="true">🗺️</span><div><h2>Де зараз мій транспорт</h2><p>Рух на карті й новини перевізника</p></div></header>
+          <a class="trl" id="trMap" href="#" target="_blank" rel="noopener"><span aria-hidden="true">📍</span><span><b>EasyWay — рух на карті</b><small>маршрути, зупинки, де зараз транспорт</small></span><span class="ar" aria-hidden="true">›</span></a>
+          <a class="trl" id="trOp" href="#" target="_blank" rel="noopener"><span aria-hidden="true">🚋</span><span><b>КП «Дніпровський електротранспорт»</b><small>зміни в русі, оголошення</small></span><span class="ar" aria-hidden="true">›</span></a>
+        </div>
+      </div>
+      <div class="card trlist">
+        <div class="trhead">
+          <div class="seg" id="trKind" role="tablist" aria-label="Вид транспорту">
+            <button type="button" data-k="tram" aria-selected="true">🚋 Трамваї</button>
+            <button type="button" data-k="trolley" aria-selected="false">🚎 Тролейбуси</button>
+            <button type="button" data-k="bus" aria-selected="false">🚌 Автобуси й маршрутки</button>
+          </div>
+          <label for="trQ" class="vh">Пошук маршруту</label>
+          <input id="trQ" class="trq" type="search" autocomplete="off" placeholder="Номер або зупинка">
+        </div>
+        <div class="routes" id="trBody"></div>
+        <p class="hint" id="trSrc"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══════════ Поради ═══════════ -->
+  <div class="tab" data-tab="help" hidden>
 
     <section id="tips">
       <div class="card">
@@ -254,5 +309,6 @@
 <script src="assets/js/app.js" defer></script>
 <script src="assets/js/address.js" defer></script>
 <script src="assets/js/blocks.js" defer></script>
+<script src="assets/js/mascot.js" defer></script>
 </body>
 </html>

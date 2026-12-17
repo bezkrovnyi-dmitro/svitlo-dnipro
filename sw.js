@@ -1,8 +1,8 @@
 /* Service worker: сторінка відкривається й без інтернету.
    Дані (data/*.json) — спершу з мережі, без мережі — останні збережені.
    Решта файлів — з кешу, у фоні оновлюються. */
-const V = 'svitlo-v1';
-const SHELL = ['./', 'index.html', 'assets/css/style.css', 'assets/js/config.js', 'assets/js/sky.js', 'assets/js/app.js', 'assets/js/address.js', 'assets/js/blocks.js', 'assets/img/icon.svg', 'assets/img/icon-192.png', 'manifest.webmanifest', 'data/schedule.json', 'data/rates.json'];
+const V = 'svitlo-v4';
+const SHELL = ['./', 'index.html', 'assets/css/style.css', 'assets/js/config.js', 'assets/js/sky.js', 'assets/js/app.js', 'assets/js/address.js', 'assets/js/blocks.js', 'assets/js/mascot.js', 'assets/img/icon.svg', 'assets/img/icon-192.png', 'manifest.webmanifest', 'data/schedule.json', 'data/rates.json', 'data/transport.json'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

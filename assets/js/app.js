@@ -80,7 +80,11 @@ const ivList = (d, nowMin) => `<ul class="ivs">${d.off.map(([a, b, t]) =>
 const places = {
   all() {
     let a = [];
-    try { a = JSON.parse(store.get('my-places') || '[]'); } catch (e) {}
+    const raw = store.get('my-places');
+    try { a = JSON.parse(raw || '[]'); } catch (e) {}
+    // перший візит: адреса за замовчуванням (якщо її прибрати, зберігається порожній список і вона не повертається)
+    const def = (window.CONFIG || {}).defaultPlace;
+    if (raw == null && !store.get('my-queue') && def) { a = [{ op: def.op, qk: def.qk, label: def.label || '' }]; store.set('my-places', JSON.stringify(a)); }
     const old = store.get('my-queue'); // перенос зі старої версії (одна черга)
     if (old) {
       const [op, qk] = old.split(':');
@@ -89,7 +93,7 @@ const places = {
     }
     return a.filter(p => p && OPS.includes(p.op));
   },
-  save(a) { store.set('my-places', a.length ? JSON.stringify(a) : null); },
+  save(a) { store.set('my-places', JSON.stringify(a)); },
   has(p) { return this.all().some(x => x.op === p.op && x.qk === p.qk && (x.label || '') === (p.label || '')); },
   add(p) { const a = this.all(); if (!this.has(p)) { a.push({ op: p.op, qk: p.qk, label: p.label || '' }); this.save(a); } },
   remove(i) { const a = this.all(); a.splice(i, 1); this.save(a); },
@@ -251,6 +255,29 @@ $('#allOp').addEventListener('click', e => { const b = e.target.closest('button[
 $('#allDay').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { allDay = b.dataset.v; renderAll(); } });
 $('#allBody').addEventListener('click', e => { const b = e.target.closest('button[data-q]'); if (b) { const [o, q] = b.dataset.q.split(':'); window.showAnswer(o, q, ''); } });
 
+/* ───────── світло не за графіком (аварійні відключення за даними YASNO) ─────────
+   Показується, лише коли хоч в одного оператора на сьогодні статус EmergencyShutdowns.
+   Для перевірки вигляду: ?test-emerg */
+const OPTEL = { dnem: ['0800301497', '0 800 301 497'], cek: ['0800300015', '0 800 300 015'] };
+function emergOps() {
+  if (!S) return [];
+  const k = kyiv(), test = /[?&]test-emerg\b/.test(location.search);
+  return OPS.filter(o => S.operators[o] && (test && o === 'dnem' ||
+    queuesOf(o).some(qk => { const d = dayFor(o, qk, k.date); return d && d.status === 'EmergencyShutdowns'; })));
+}
+window.emergOps = emergOps;
+function renderEmerg() {
+  const el = $('#emerg'); if (!el) return;
+  const ops = emergOps(), mine = places.all().map(p => p.op);
+  el.hidden = !ops.length;
+  if (!ops.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="emerg" role="alert"><span class="ei" aria-hidden="true">⚡</span>
+    <div class="et"><b>Світло не за графіком</b>
+      <p>${ops.map(o => esc(opShort(o))).join(' і ')}: діють <b>аварійні відключення</b>. Звичайний графік зараз не діє — світло можуть вимкнути й увімкнути будь-коли.${ops.some(o => mine.includes(o)) ? ' Це стосується і вашої адреси.' : ''}</p>
+      <small>Порада: заряджайте все, поки світло є, і не користуйтеся ліфтом.</small></div>
+    <div class="ebtns">${ops.map(o => `<a class="ecall" href="tel:${OPTEL[o][0]}"><small>${esc(opShort(o))}</small>📞 ${OPTEL[o][1]}</a>`).join('')}</div></div>`;
+}
+
 /* ───────── джерело й час оновлення ───────── */
 function renderSrc() {
   const el = $('#src'); if (!el || !S) return;
@@ -277,7 +304,8 @@ async function load() {
     if (qp) { const [o, k] = qp.split(':'); if (validQ(o, k)) answer = { op: o, qk: k, label: '' }; history.replaceState(null, '', location.pathname + location.hash); }
   }
   window.SKYQUEUES = OPS.flatMap(o => queuesOf(o).map(qk => ({ id: `${o}:${qk}`, label: `${opShort(o)} · черга ${qk}` })));
-  renderAll(); renderMine(); renderAns(); renderManual(); renderSrc();
+  renderAll(); renderMine(); renderAns(); renderManual(); renderSrc(); renderEmerg();
+  window.onSchedule && window.onSchedule();
   window.skyRedraw && window.skyRedraw();
 }
 const tick = () => {
@@ -299,8 +327,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) load
 })();
 
 /* ───────── вкладки під шапкою ───────── */
-const TABS = ['home', 'schedule', 'city', 'help', 'tel'];
-const OLD = { all: 'schedule', phones: 'tel', fw: 'home', mine: 'home', my: 'home' }; // старі посилання
+const TABS = ['home', 'schedule', 'weather', 'city', 'transport', 'horo', 'help', 'tel'];
+const OLD = { all: 'schedule', phones: 'tel', fw: 'home', mine: 'home', my: 'home', inst: 'home', trans: 'transport', wx: 'weather', pogoda: 'weather' }; // старі посилання
 function goTab(t) {
   t = OLD[t] || t; if (!TABS.includes(t)) t = 'home';
   document.querySelectorAll('.tab').forEach(p => { p.hidden = p.dataset.tab !== t; });
