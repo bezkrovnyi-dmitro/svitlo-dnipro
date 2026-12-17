@@ -1,4 +1,4 @@
-/* Електрик Степан: один раз за відвідування вилазить у кутку, вмикає лампочку й каже щось про світло.
+/* Електрик Андрій: один раз за відвідування вилазить у кутку, вмикає лампочку й каже щось про світло.
    Використовує з app.js: places, stateNow, validQ, endStr, hhmm, kyiv.
    Для перевірки: ?mascot — показати знову. */
 'use strict';
@@ -60,20 +60,25 @@
 
   const box = document.createElement('div');
   box.className = 'mascot';
-  box.innerHTML = `<div class="m-bub" role="status"><button type="button" class="m-x" aria-label="Закрити">✕</button><b>Майстер Степан</b><span class="m-say"></span></div><div class="m-man" title="Натисніть, щоб сховати">${SVG}</div>`;
+  box.innerHTML = `<div class="m-bub" role="status"><button type="button" class="m-x" aria-label="Закрити">✕</button><b>Електрик Андрій</b><span class="m-say"></span></div><div class="m-man" title="Натисніть, щоб сховати">${SVG}</div>`;
   document.body.appendChild(box);
 
   const hello = () => { const h = kyiv().min / 60; return h < 5 ? 'Доброї ночі!' : h < 12 ? 'Доброго ранку!' : h < 18 ? 'Доброго дня!' : 'Доброго вечора!'; };
+  // вітається й коротко розповідає про відключення за першою збереженою адресою
   const phrase = () => {
+    const hi = hello();
     try {
       const p = places.all()[0];
-      if (!p || !validQ(p.op, p.qk)) return `${hello()} Я електрик Степан. Введіть свою адресу — і я підкажу, коли буде світло.`;
-      const s = stateNow(p.op, p.qk), who = p.label || 'черги ' + p.qk;
-      if (s.unknown) return `${hello()} Графіка для ${who} поки немає — я стежу й покажу, щойно з’явиться.`;
-      if (s.off) return `${hello()} На ${who} світла немає до ${endStr(s.until)}. Тримайтеся — вже біжу вмикати! 🔧`;
-      if (s.from != null) return `${hello()} Світло є до ${s.from >= 1440 ? 'завтра ' + hhmm(s.from - 1440) : hhmm(s.from)}. Встигніть зарядити телефон і павербанк! 🔋`;
-      return `${hello()} Сьогодні відключень більше немає. Гарного вам дня! 💡`;
-    } catch (e) { return `${hello()} Я електрик Степан. Тут видно, коли буде світло за вашою адресою.`; }
+      if (!p || !validQ(p.op, p.qk)) return `${hi} Додайте свою адресу — і я підкажу, коли в неї відключення.`;
+      const s = stateNow(p.op, p.qk);
+      const where = p.label ? `За адресою ${p.label} (черга ${p.qk})` : `У черзі ${p.qk}`;
+      const at = m => (m > 1440 ? 'завтра о ' + hhmm(m - 1440) : 'о ' + endStr(m));
+      if (s.unknown) return `${hi} ${where} графіка відключень на сьогодні поки немає.`;
+      if (s.off) return `${hi} ${where} зараз відключення за графіком — до ${endStr(s.until)}.`;
+      if (s.maybe) return `${hi} ${where} зараз можливе відключення — до ${endStr(s.until)}.`;
+      if (s.from != null) return `${hi} ${where} зараз світло є, наступне відключення ${at(s.from)}.`;
+      return `${hi} ${where} зараз світло є, відключень за графіком сьогодні більше немає.`;
+    } catch (e) { return `${hi} Тут видно, коли за вашою адресою буде світло.`; }
   };
 
   let gone = false, tHide;

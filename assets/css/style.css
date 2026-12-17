@@ -730,7 +730,7 @@ body{background:
 .wait{background:#ffffffa8}
 .legend{color:#5b5f7a}
 
-/* ═════════════ електрик Степан ═════════════ */
+/* ═════════════ електрик Андрій ═════════════ */
 .mascot{position:fixed;right:clamp(8px,3vw,40px);bottom:0;z-index:45;display:flex;align-items:flex-end;gap:4px;pointer-events:none}
 .m-man{width:clamp(120px,16vw,170px);cursor:pointer;pointer-events:auto;transform:translateY(105%);transition:transform .9s cubic-bezier(.34,1.45,.64,1) .5s;filter:drop-shadow(0 10px 18px #2b1f5c55)}
 .m-man svg{display:block;width:100%;height:auto}
@@ -760,3 +760,17 @@ body{background:
   .mascot.in .m-arm,.m-eyes,.mascot.in .m-glow{animation:none}.mascot.in .m-glow{opacity:1}.mascot.in .m-bulb{animation:none;fill:#fff1a6}
 }
 @media(max-width:520px){.m-bub{font-size:.92rem;margin-bottom:96px}}
+
+/* мобільний: картки не ширші за екран, пошук транспорту на всю ширину */
+.row2{grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.row2>section>.card{min-width:0}
+.trkf input{width:100%}
+@media(max-width:640px){
+  .trkf .btn{padding-inline:14px}
+  .trhead{flex-direction:column;align-items:stretch}
+  .trhead .seg{display:flex}
+  .trhead .seg button{flex:1;padding:7px 6px;line-height:1.25}
+  .trq{flex:1 1 auto;width:100%}
+}
+.routes{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
