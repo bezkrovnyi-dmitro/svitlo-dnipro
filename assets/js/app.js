@@ -136,6 +136,7 @@ $('#mine').addEventListener('click', e => {
 let answer = null; // {op, qk, label}
 window.showAnswer = (op, qk, label) => {
   answer = { op, qk, label: label || '' };
+  setTab('home');
   renderAns();
   requestAnimationFrame(() => $('#ans').scrollIntoView({ behavior: 'smooth', block: 'start' }));
 };
@@ -178,7 +179,7 @@ function renderHq() {
   hq.hidden = false; hq.className = 'hq ' + (s.off ? 'off' : 'on');
   hq.innerHTML = `<span class="n">${esc(p.qk)}</span><span><b>${s.off ? 'Світла немає до ' + endStr(s.until) : s.from != null ? 'Світло є до ' + endStr(s.from) : 'Світло є'}</b>${esc(p.label || opShort(p.op) + ' · ваша черга')}</span><span class="ar" aria-hidden="true">›</span>`;
 }
-$('#hq').addEventListener('click', () => $('#mine').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+$('#hq').addEventListener('click', () => { setTab('home'); requestAnimationFrame(() => $('#mine').scrollIntoView({ behavior: 'smooth', block: 'start' })); });
 
 /* ───────── усі черги: картки ───────── */
 let allOp = null, allDay = 'today';
@@ -286,3 +287,24 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) load
   set(store.get('big') === '1');
   b.addEventListener('click', () => set(!document.documentElement.classList.contains('big')));
 })();
+
+/* ───────── вкладки під шапкою ───────── */
+const TABS = ['home', 'schedule', 'city', 'help', 'tel'];
+const OLD = { all: 'schedule', phones: 'tel', fw: 'home', mine: 'home', my: 'home' }; // старі посилання
+function goTab(t) {
+  t = OLD[t] || t; if (!TABS.includes(t)) t = 'home';
+  document.querySelectorAll('.tab').forEach(p => { p.hidden = p.dataset.tab !== t; });
+  document.querySelectorAll('#tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === t ? 'page' : 'false'));
+  // якщо сторінку прокручено нижче меню — повертаємося до початку вкладки
+  const nav = $('#tabs'), y = nav.getBoundingClientRect().top + scrollY;
+  if (scrollY > y) scrollTo({ top: y });
+  const cur = document.querySelector('#tabs a[aria-current="page"]');
+  if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function setTab(t) { if (location.hash.slice(1) !== t) location.hash = t; else goTab(t); }
+addEventListener('hashchange', () => goTab(location.hash.slice(1)));
+goTab(location.hash.slice(1));
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-focus]'); if (!a) return;
+  setTimeout(() => { const el = document.getElementById(a.dataset.focus); if (el && !el.closest('[hidden]')) el.focus(); }, 60);
+});

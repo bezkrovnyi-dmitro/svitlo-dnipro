@@ -399,3 +399,35 @@ main.page>section#alert{margin-top:0}
 #share .thx{text-align:center}
 #share .shr{justify-content:center}
 #share .thx p{max-width:640px;margin-inline:auto}
+
+/* ═════════ вкладки під шапкою ═════════ */
+.tabs{position:sticky;top:0;z-index:30;background:#132643;box-shadow:0 6px 18px #0f1b3333}
+.tabsin{max-width:1240px;margin:0 auto;padding:8px 16px;display:flex;gap:6px;justify-content:center;overflow-x:auto;scrollbar-width:none}
+.tabsin::-webkit-scrollbar{display:none}
+.tabs a{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;color:#d7dcea;text-decoration:none;font-weight:700;white-space:nowrap;transition:background .15s}
+.tabs a i{font-style:normal;font-size:1.1em}
+.tabs a:hover{background:#ffffff14}
+.tabs a[aria-current="page"]{background:var(--on);color:#141519;box-shadow:0 3px 0 #b08d00}
+@media(max-width:640px){
+  .tabsin{padding:6px;gap:4px;justify-content:space-between}
+  .tabs a{flex:1;flex-direction:column;gap:1px;padding:6px 2px;font-size:.72rem;border-radius:10px}
+  .tabs a i{font-size:21px}
+}
+.tab{animation:tabin .2s ease-out}
+@keyframes tabin{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.tab{animation:none}}
+.tab>section+section,.tab>section+.cols{margin-top:22px}
+main.page>section#alert{margin-bottom:16px}
+.page{padding-top:22px}
+
+/* телефони на окремій вкладці */
+.phc{max-width:920px;margin:0 auto;background:var(--night);color:#f3f5fb;border-color:var(--night)}
+.phc h2{color:#fff}
+.phc .muted{color:#9aa5c0}
+.phc .phtabs{margin-top:8px}
+.foot{padding:18px 0 26px}
+.fmeta{margin-top:0;padding-top:0;border-top:0}
+.hchips:empty{display:none}
+.foot .wrap{max-width:1240px}
+body{display:flex;flex-direction:column;min-height:100vh}
+main.page{flex:1;width:100%}
