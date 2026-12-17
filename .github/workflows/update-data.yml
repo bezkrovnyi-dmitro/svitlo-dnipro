@@ -21,11 +21,13 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/fetch-schedule.mjs
-      - name: Коміт, якщо графік змінився
+      - run: node scripts/fetch-rates.mjs
+        continue-on-error: true
+      - name: Коміт, якщо дані змінились
         run: |
-          if git diff --quiet -- data/; then echo "Графік не змінився"; exit 0; fi
+          if git diff --quiet -- data/; then echo "Дані не змінились"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/
-          git commit -m "Оновлення графіків $(TZ=Europe/Kyiv date '+%d.%m %H:%M')"
+          git commit -m "Оновлення даних $(TZ=Europe/Kyiv date '+%d.%m %H:%M')"
           git push

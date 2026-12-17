@@ -4,8 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Світло Дніпро — графік відключень світла</title>
-<meta name="description" content="Графік відключень світла в Дніпрі: ваша черга, коли буде світло сьогодні й завтра. ДТЕК Дніпровські електромережі та ЦЕК.">
+<meta name="description" content="Графік відключень світла в Дніпрі за вашою адресою: коли буде світло сьогодні й завтра. ДТЕК Дніпровські електромережі та ЦЕК.">
 <meta name="theme-color" content="#0f1b33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<meta property="og:title" content="Світло Дніпро — графік відключень">
+<meta property="og:description" content="Коли буде світло за вашою адресою: сьогодні й завтра.">
+<meta property="og:image" content="assets/img/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
@@ -22,11 +28,12 @@
     <h1><a class="home" href="./" title="Оновити сторінку">
       <svg class="bulb" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><defs><radialGradient id="bulbGlow"><stop offset=".35" stop-color="#ffd23f" stop-opacity=".55"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient></defs><circle cx="16" cy="15" r="15" fill="url(#bulbGlow)"/><path d="M16 4a10 10 0 0 0-6 18c1.4 1.1 2 2.4 2 4v1h8v-1c0-1.6.6-2.9 2-4A10 10 0 0 0 16 4z" fill="#ffd23f"/><path d="M13 22c0-3 1-5 3-8 2 3 3 5 3 8" fill="none" stroke="#b07d00" stroke-width="1.6" stroke-linecap="round"/><path d="M12 29h8M12.5 32h7M14 35h4" stroke="#c9cdd8" stroke-width="2.2" stroke-linecap="round"/></svg>
       Світло <span>Дніпро</span></a></h1>
-    <p>Графік відключень світла для вашої черги.</p>
+    <p>Графік відключень світла за вашою адресою.</p>
     <p class="wish" id="wish"></p>
-    <p class="hchips">
-      <a class="chip shine" href="#my"><i aria-hidden="true">📍</i>Моя черга</a>
+    <p class="hchips" id="hchips">
+      <a class="chip shine" href="#fw"><i aria-hidden="true">📍</i>Моя адреса</a>
       <a class="chip" href="#all"><i aria-hidden="true">📊</i>Усі черги</a>
+      <a class="chip" href="#phones"><i aria-hidden="true">📞</i>Телефони</a>
     </p>
     <button type="button" class="hq" id="hq" hidden></button>
   </div>
@@ -34,10 +41,144 @@
 </header>
 
 <main>
-  <section class="wrap" id="my" aria-live="polite">
-    <div class="card loading">Завантажуємо графік…</div>
+  <!-- аварійне повідомлення (data/alert.json) -->
+  <section class="wrap" id="alert" hidden></section>
+
+  <!-- збережені адреси -->
+  <section class="wrap" id="mine" aria-live="polite"></section>
+
+  <!-- пошук за адресою -->
+  <section class="wrap" id="fw">
+    <div class="card form">
+      <h2 id="fwh">Знайдіть свою чергу</h2>
+      <div id="addrForm">
+        <label for="street">Вулиця</label>
+        <div class="ac">
+          <input id="street" type="text" autocomplete="off" spellcheck="false" placeholder="Наприклад: Поля або Яворницького" aria-autocomplete="list" aria-controls="streetList">
+          <ul class="acl" id="streetList" role="listbox" hidden></ul>
+        </div>
+        <div id="houseWrap" hidden>
+          <label for="house">Номер будинку</label>
+          <div class="ac">
+            <input id="house" type="text" autocomplete="off" inputmode="text" placeholder="Наприклад: 12 або 42А" aria-autocomplete="list" aria-controls="houseList">
+            <ul class="acl" id="houseList" role="listbox" hidden></ul>
+          </div>
+        </div>
+        <div class="fbtns">
+          <button type="button" class="btn ghost" id="gps"><span aria-hidden="true">📡</span> Знайти мою адресу</button>
+          <button type="button" class="lnk" id="manualBtn">Я знаю свою чергу</button>
+        </div>
+        <p class="hint" id="addrHint">Почніть вводити назву вулиці — можна й стару. Потім оберіть будинок.</p>
+      </div>
+      <div id="noAddr" hidden>
+        <p class="hint">Пошук за адресою скоро з’явиться. Поки що оберіть свою чергу — її можна дізнатися на сайті <a href="https://yasno.ua" target="_blank" rel="noopener">YASNO</a> або у квитанції оператора.</p>
+      </div>
+      <div id="manual" hidden></div>
+    </div>
   </section>
 
+  <!-- відповідь: графік для знайденої адреси чи черги -->
+  <section class="wrap" id="ans" aria-live="polite"></section>
+
+  <!-- погода -->
+  <section class="wrap" id="wxw" hidden></section>
+
+  <!-- курси валют -->
+  <section class="wrap" id="fxw" hidden></section>
+
+  <!-- посилка -->
+  <section class="wrap" id="trk">
+    <div class="card">
+      <h2>📦 Де моя посилка?</h2>
+      <form class="trkf" id="trkf">
+        <label for="ttn" class="vh">Номер посилки</label>
+        <input id="ttn" type="text" inputmode="text" autocomplete="off" placeholder="Номер посилки">
+        <button type="submit" class="btn">Знайти</button>
+      </form>
+      <p class="hint" id="trkh">Нова пошта — 14 цифр, Укрпошта — 13 знаків. Відкриється офіційна сторінка пошти з вашим номером.</p>
+    </div>
+  </section>
+
+  <!-- додати на екран -->
+  <section class="wrap" id="inst" hidden>
+    <div class="card inst">
+      <div>
+        <h2>Додайте на екран телефону</h2>
+        <p class="muted">Значок на телефоні — натиснули й бачите свою чергу. Працює й без інтернету.</p>
+      </div>
+      <div class="instb">
+        <button type="button" class="btn" id="instGo">Додати на екран</button>
+        <button type="button" class="lnk" id="instNo">Не треба</button>
+      </div>
+      <ol class="ios" id="instIos" hidden>
+        <li>Натисніть кнопку <b>«Поділитися»</b> внизу екрана.</li>
+        <li>Прокрутіть і виберіть <b>«На екран „Додому“»</b>.</li>
+        <li>Натисніть <b>«Додати»</b>.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- напруга -->
+  <section class="wrap" id="volt">
+    <details class="card fold">
+      <summary><h2>⚡ Напруга і захист техніки</h2><span class="muted">чому блимає світло · як уберегти техніку</span></summary>
+      <div class="vscale" aria-hidden="true">
+        <span class="vz low">низька</span><span class="vz mid">знижена</span><span class="vz ok">норма</span><span class="vz hi">висока</span>
+      </div>
+      <div class="vticks" aria-hidden="true"><span>150</span><span>190</span><span>207</span><span>230</span><span>253</span><span>280&nbsp;В</span></div>
+      <ul class="vlist">
+        <li class="ok"><b>207–253 В — норма.</b> Можна вмикати все.</li>
+        <li class="mid"><b>190–207 В — знижена.</b> Світло, телефон, ноутбук — можна. Холодильник, пральку, бойлер краще надовго не вмикати.</li>
+        <li class="low"><b>Нижче 190 В — низька.</b> Вимкніть холодильник, пральку й усе з мотором: мотор може згоріти.</li>
+        <li class="hi"><b>Вище 253 В — висока.</b> Витягніть із розеток телевізор, комп’ютер, зарядки: може згоріти електроніка.</li>
+      </ul>
+      <h3>Чим захистити техніку</h3>
+      <ul class="plain">
+        <li><b>Реле напруги</b> саме вимикає живлення, коли напруга виходить за межі (≈190 і 250 В), і вмикає, коли все гаразд. Ставлять у щиток або в розетку.</li>
+        <li><b>Стабілізатор</b> вирівнює напругу, коли вона довго занижена чи завищена. Потрібен для холодильника, котла, насоса.</li>
+        <li><b>Мережевий фільтр</b> рятує від коротких стрибків. Для телевізора й комп’ютера — обов’язково.</li>
+        <li>Коли світло дають після відключення, перші хвилини напруга буває нестабільною — вмикайте техніку не всю одразу.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- поради -->
+  <section class="wrap" id="tips">
+    <details class="card fold">
+      <summary><h2>💡 Коли немає світла</h2><span class="muted">що зробити заздалегідь · де зігрітися</span></summary>
+      <ul class="tipl">
+        <li><i>🔋</i>Заряджайте телефон і павербанк, поки світло є.</li>
+        <li><i>💧</i>Наберіть води про запас — у багатоповерхівках без світла може не бути й води.</li>
+        <li><i>🧊</i>Менше відкривайте холодильник — так він довше тримає холод.</li>
+        <li><i>🔦</i>Ліхтарик тримайте під рукою. Свічку — тільки під наглядом.</li>
+        <li><i>⛽</i>Генератор — лише надворі, не в квартирі й не на балконі: чадний газ смертельний.</li>
+        <li><i>🔌</i>Витягніть із розеток телевізор і комп’ютер — коли світло повертається, буває стрибок напруги.</li>
+        <li><i>🛗</i>Не сідайте в ліфт незадовго до відключення.</li>
+        <li><i>📻</i>Тримайте вдома радіо на батарейках — новини будуть і без інтернету.</li>
+      </ul>
+      <div class="nez">
+        <b>🏠 Пункти незламності</b> — тепло, світло, зв’язок, зарядити телефон.
+        <a href="https://nezlamnist.gov.ua/" target="_blank" rel="noopener">Знайти найближчий</a>. Також у застосунку Дія → «Незламність» і «єДніпро».
+      </div>
+    </details>
+  </section>
+
+  <!-- калькулятор -->
+  <section class="wrap" id="pwr">
+    <details class="card fold">
+      <summary><h2>🔌 Техніка й автомати</h2><span class="muted">скільки споживає · чому вибиває автомат</span></summary>
+      <p>Позначте, що хочете вмикати одночасно, — внизу побачите, скільки це разом і якої потужності потрібні інвертор, зарядна станція чи генератор.</p>
+      <div class="calc" id="calc"></div>
+      <div class="calcres" id="calcres"></div>
+      <p class="hint">Цифри приблизні. Точну потужність дивіться на наклейці чи в паспорті приладу («Вт», «W» або «кВт»; 1&nbsp;кВт = 1000&nbsp;Вт).</p>
+      <h3>Вибиває автомат у щитку — це нормально</h3>
+      <p>Автомат — запобіжник для проводки. Коли разом увімкнено більше, ніж витримують дроти, він вимикає лінію, щоб вони не перегрілися. Вибило — значить спрацював правильно.</p>
+      <p><b>Що означає «C16»:</b> 16 — це ампери. Помножте на 230&nbsp;В — вийде, скільки витримує лінія: <b>16&nbsp;А ≈ 3,7&nbsp;кВт</b>, 25&nbsp;А ≈ 5,7&nbsp;кВт, 10&nbsp;А ≈ 2,3&nbsp;кВт. Чайник і бойлер разом уже близько 4&nbsp;кВт.</p>
+      <p>Вибило — вимкніть щось потужне і підніміть важіль. Вибиває знову без навантаження — кличте електрика.</p>
+    </details>
+  </section>
+
+  <!-- усі черги -->
   <section class="wrap" id="all">
     <div class="card">
       <div class="all-head">
@@ -52,16 +193,45 @@
       <p class="legend"><i class="lg off"></i>світла немає <i class="lg maybe"></i>можливе відключення <i class="lg on"></i>світло є</p>
     </div>
   </section>
+
+  <!-- поділитися -->
+  <section class="wrap" id="share">
+    <div class="card thx">
+      <h2>Сайт вам допоміг?</h2>
+      <p>Сайт безкоштовний, без реклами й cookies. Найкраща подяка — розказати сусідам: одне повідомлення в чат будинку, і всі знатимуть, коли буде світло.</p>
+      <div class="shr" id="shr"></div>
+      <div class="don" id="don" hidden></div>
+    </div>
+  </section>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <p id="src">Дані: <a href="https://yasno.ua" target="_blank" rel="noopener">YASNO</a> (ДТЕК Дніпровські електромережі, ЦЕК). Оновлюємо кожні 15&nbsp;хв.</p>
-    <p class="muted">Сайт неофіційний. Якщо графік на сайті й у застосунку оператора відрізняються, правильний той, що в оператора.</p>
+    <section class="phones" id="phones" aria-labelledby="phh">
+      <h2 id="phh">📞 Корисні телефони</h2>
+      <p class="muted">Натисніть на номер — телефон сам його набере.</p>
+      <div class="sos">
+        <a href="tel:101"><b>101</b>Пожежна, ДСНС</a>
+        <a href="tel:102"><b>102</b>Поліція</a>
+        <a href="tel:103"><b>103</b>Швидка</a>
+        <a href="tel:104"><b>104</b>Газ, аварійна</a>
+        <a href="tel:112"><b>112</b>Єдиний номер</a>
+      </div>
+      <div class="phtabs" id="phtabs" role="tablist" aria-label="Розділи телефонів"></div>
+      <div class="phlist" id="phlist"></div>
+    </section>
+    <div class="fmeta">
+      <p id="src">Дані: <a href="https://yasno.ua" target="_blank" rel="noopener">YASNO</a> (ДТЕК Дніпровські електромережі, ЦЕК).</p>
+      <p class="muted">Сайт неофіційний. Якщо графік тут і в застосунку оператора відрізняється, правильний той, що в оператора. Погода — <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, курси — НБУ, ПриватБанк, monobank.</p>
+      <p><a href="#" id="totop">↑ Нагору</a></p>
+    </div>
   </div>
 </footer>
 
+<script src="assets/js/config.js"></script>
 <script src="assets/js/sky.js" defer></script>
 <script src="assets/js/app.js" defer></script>
+<script src="assets/js/address.js" defer></script>
+<script src="assets/js/blocks.js" defer></script>
 </body>
 </html>

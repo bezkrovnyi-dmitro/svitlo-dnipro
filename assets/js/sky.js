@@ -52,7 +52,7 @@ const defaultQueues = () => {
   const el = document.getElementById('sky'); if (!el) return;
   const B = 88; // лінія берега, нижче — річка
 
-  /* центр панорами: «Парус», Свято-Миколаївська церква на Монастирському острові, ліхтар на набережній */
+  /* центр панорами: «Парус», електростанція, ліхтар на набережній */
   const LANDMARK = (cx, xmas) => {
     const x = v => (cx + v).toFixed(1);
     const y = v => (B - v).toFixed(1);
@@ -73,34 +73,31 @@ const defaultQueues = () => {
       `<path d="M${x(PL)} ${y(PTOP)}${sail}" fill="none" stroke="#6a7cae" stroke-width="1.1"/>` +
       `<path d="${parusWin}" fill="#1f2840"/><path d="${parusLit}" fill="#ffd23f" opacity=".55"/>` +
       `<rect x="${x(PL - 3)}" y="${y(PTOP + 4)}" width="${PW + 6}" height="${PTOP + 4}" fill="transparent"/></g>`;
-    // Монастирський острів: дерева позаду церкви
-    const island =
-      `<path d="M${x(-14)} ${B}Q${x(0)} ${y(5)} ${x(14)} ${y(4)}H${x(40)}Q${x(56)} ${y(5)} ${x(68)} ${B}z" fill="#24345a"/>` +
-      `<g fill="#1c2a47"><circle cx="${x(-2)}" cy="${y(6)}" r="4.5"/><circle cx="${x(4)}" cy="${y(8)}" r="4"/><circle cx="${x(50)}" cy="${y(7)}" r="4.5"/><circle cx="${x(57)}" cy="${y(5.5)}" r="3.5"/></g>`;
-    // Свято-Миколаївська церква: світлі стіни, золоті бані
-    const church =
-      `<g class="church">` +
-      `<path d="M${x(8)} ${B}V${y(19)}h36V${B}z" fill="#55658f"/>` + // стіни
-      `<path d="M${x(6.5)} ${y(19)}v-1.6h39v1.6z" fill="#6c7ca8"/>` + // карниз
-      `<path d="M${x(19)} ${y(20.6)}v-7h14v7z" fill="#5d6d98"/>` + // барабан
-      `<path d="M${x(19)} ${y(27.6)}c0-7 7-8 7-14c0 6 7 7 7 14z" fill="#f0c04f"/>` + // головна баня
-      `<path d="M${x(26)} ${y(41.6)}v-6M${x(23.8)} ${y(45.6)}h4.4" stroke="#f0c04f" stroke-width="1.2"/>` + // хрест
-      `<path d="M${x(8.5)} ${y(20.6)}v-3h6v3zM${x(37.5)} ${y(20.6)}v-3h6v3z" fill="#5d6d98"/>` + // вежечки
-      `<path d="M${x(8.5)} ${y(23.6)}c0-4 3-5 3-8.5c0 3.5 3 4.5 3 8.5zM${x(37.5)} ${y(23.6)}c0-4 3-5 3-8.5c0 3.5 3 4.5 3 8.5z" fill="#e3b244"/>` +
-      `<path d="M${x(11.5)} ${y(32.1)}v-3M${x(40.5)} ${y(32.1)}v-3" stroke="#e3b244" stroke-width=".9"/>` +
-      `<path d="M${x(13)} ${y(8)}v-6a2.5 2.5 0 0 1 5 0v6zM${x(23.5)} ${y(8)}v-7a2.5 2.5 0 0 1 5 0v7zM${x(34)} ${y(8)}v-6a2.5 2.5 0 0 1 5 0v6z" fill="#ffd98a"/>` + // вікна
-      `<rect x="${x(5)}" y="${y(44)}" width="42" height="41" fill="transparent"/></g>`;
-    const snowCap = xmas
-      ? `<path d="M${x(6.5)} ${y(20.6)}h39v-1.8h-39z" fill="#eef3f8" opacity=".9"/>` +
-        `<path d="M${x(PL)} ${y(PTOP)}${sail}" fill="none" stroke="#eef3f8" stroke-width="2" opacity=".85"/>`
-      : '';
+    // Електростанція: машинний зал, димар, градирня. Клік — вимикає/вмикає світло всьому місту.
+    const plant =
+      `<g class="plant">` +
+      `<path d="M${x(36)} ${B}C${x(42)} ${y(14)} ${x(40.5)} ${y(25)} ${x(39.5)} ${y(31)}H${x(54.5)}C${x(53.5)} ${y(25)} ${x(52)} ${y(14)} ${x(58)} ${B}z" fill="#4a5880"/>` + // градирня
+      `<path d="M${x(39.5)} ${y(31)}h15v1.2h-15z" fill="#5f6f9c"/>` +
+      `<path d="M${x(19.5)} ${B}V${y(44)}h4V${B}z" fill="#56668f"/>` + // димар
+      `<path d="M${x(19.5)} ${y(40)}h4v2h-4zM${x(19.5)} ${y(33)}h4v2h-4z" fill="#c4505a"/>` +
+      `<circle class="avia" cx="${x(21.5)}" cy="${y(45.2)}" r="1.1" fill="#ff5a5a"/>` +
+      `<path d="M${x(3)} ${B}V${y(13)}l8-3h22V${B}z" fill="#3e4c74"/>` + // машинний зал
+      `<path class="pw" d="M${x(7)} ${y(9)}h3v4h-3zM${x(13)} ${y(9)}h3v4h-3zM${x(25)} ${y(9)}h3v4h-3zM${x(30)} ${y(5)}h-2.6v4h2.6zM${x(7)} ${y(4)}h3v2.6h-3zM${x(13)} ${y(4)}h3v2.6h-3z"/>` +
+      `<path class="bolt" d="M${x(20.8)} ${y(12)}l-2.4 4.6h2l-1 3.8 3.6-5h-2.1l1.3-3.4z"/>` +
+      `<g class="smoke"><circle cx="${x(21.5)}" cy="${y(48)}" r="2.2"/><circle cx="${x(22.5)}" cy="${y(48)}" r="2.6" style="animation-delay:-1.4s"/><circle cx="${x(20.5)}" cy="${y(48)}" r="2" style="animation-delay:-2.8s"/>` +
+      `<circle cx="${x(47)}" cy="${y(34)}" r="3.2" style="animation-delay:-.7s"/><circle cx="${x(46)}" cy="${y(34)}" r="3.6" style="animation-delay:-2.1s"/><circle cx="${x(48)}" cy="${y(34)}" r="3" style="animation-delay:-3.4s"/></g>` +
+      `<rect x="${x(1)}" y="${y(52)}" width="60" height="52" fill="transparent"/></g>`;
+    const plantSnow = xmas ? `<path d="M${x(3)} ${y(13)}l8-3h22v-1.8h-22l-8 3z" fill="#eef3f8" opacity=".9"/>` : '';
+    const parusSnow = xmas ? `<path d="M${x(PL)} ${y(PTOP)}${sail}" fill="none" stroke="#eef3f8" stroke-width="2" opacity=".85"/>` : '';
     // ліхтар на набережній
     const lamp =
       `<path d="M${x(78)} ${B}V${y(30)}" stroke="#4a5677" stroke-width="1.6"/>` +
       `<path d="M${x(78)} ${y(30)}q0-3 5-3" stroke="#4a5677" stroke-width="1.4" fill="none"/>` +
       `<g class="lamp"><circle class="lglow" cx="${x(83.5)}" cy="${y(25.5)}" r="15" fill="url(#gl)"/><circle cx="${x(83.5)}" cy="${y(25.5)}" r="2.8" fill="#ffe680"/>` +
       `<rect x="${x(66)}" y="${y(46)}" width="32" height="46" fill="transparent"/></g>`;
-    return parus + island + church + snowCap + lamp;
+    const ax = (cx + 30).toFixed(1); // станція трохи більша й «стоїть» на березі
+    const big = s => `<g transform="translate(${ax} ${B}) scale(1.35) translate(-${ax} -${B})">${s}</g>`;
+    return parus + parusSnow + big(plant + plantSnow) + lamp;
   };
 
   const draw = () => {
@@ -177,6 +174,7 @@ const defaultQueues = () => {
   const real = force => {
     if (!force && (Date.now() - touched < 90e3 || busy)) return;
     for (const g of HZ()) { const s = info(g.dataset.q); g.classList.toggle('off', !!(s && s.off)); }
+    const pl = el.querySelector('.plant'); if (pl) pl.classList.remove('down');
   };
   window.skyReal = () => real(true);
   window.skyRedraw = () => { lastW = 0; go(); };
@@ -196,7 +194,19 @@ const defaultQueues = () => {
       return;
     }
     if (e.target.closest('.parus')) { buzz(); say(e.clientX, '«Парус» — йому світло не потрібне 😄'); return; }
-    if (e.target.closest('.church')) { buzz(); say(e.clientX, 'Свято-Миколаївська церква на Монастирському острові ✨'); return; }
+    const pl = e.target.closest('.plant');
+    if (pl) {
+      if (busy) return; touched = Date.now(); buzz();
+      const down = !pl.classList.contains('down');
+      pl.classList.toggle('down', down);
+      // хвиля від станції в обидва боки
+      const cx = +pl.getBBox().x, byDist = [...G].sort((a, b) => Math.abs(a.dataset.x - cx) - Math.abs(b.dataset.x - cx));
+      busy = 1;
+      byDist.forEach((g, i) => setTimeout(() => g.classList.toggle('off', down), i * 35));
+      setTimeout(() => { busy = 0; }, byDist.length * 35 + 100);
+      say(e.clientX, down ? 'Станцію зупинено — місто без світла 🔌' : 'Станцію запущено — світло всім! ⚡');
+      return;
+    }
     const h = e.target.closest('.hz');
     if (h && !busy) { touched = Date.now(); buzz(); h.classList.toggle('off'); } // просто клац — без підказок
   });
