@@ -25,7 +25,11 @@
   };
   // «вулиця Яворницького» → «Яворницького»: YASNO шукає за частиною назви
   const TYPES = /^(вулиця|вул\.?|проспект|просп\.?|пр-т\.?|пр\.|провулок|пров\.?|площа|пл\.?|бульвар|бульв\.?|б-р|узвіз|шосе|набережна|наб\.?|тупик|проїзд|майдан|житловий масив|ж\/м|ж-м|мкр\.?|мікрорайон)\s+/i;
-  const core = s => s.trim().replace(TYPES, '').replace(/\s+/g, ' ');
+  // тип вулиці буває і на початку («вулиця Усенка»), і в кінці («Європейська вулиця» — так пише OpenStreetMap)
+  const TYPES_END = /\s+(вулиця|вул\.?|проспект|просп\.?|провулок|пров\.?|площа|пл\.?|бульвар|узвіз|шосе|набережна|тупик|проїзд|майдан|дорога)$/i;
+  // YASNO пише апостроф як ’, а OpenStreetMap і клавіатури — як ʼ або '
+  const apos = s => s.replace(/['`ʼ‘]/g, '’');
+  const core = s => apos(s.trim().replace(/\s+/g, ' ').replace(TYPES, '').replace(TYPES_END, ''));
   const norm = s => s.toLowerCase().replace(/[’'`ʼ]/g, '').replace(/\s+/g, ' ').trim();
 
   /* ── список підказок із керуванням з клавіатури ── */
@@ -151,36 +155,77 @@
     } catch (e) { setHint('Не вдалося визначити чергу. Спробуйте ще раз.', true); }
   }
 
+  // тип вулиці одним словом: щоб «проспект Яворницького» не сплутати з «провулком Яворницького»
+  const kind = s => {
+    const m = s.trim().match(TYPES) || s.trim().match(TYPES_END);
+    const t = m ? m[1].toLowerCase() : 'вул';
+    return t.startsWith('пров') ? 'пров' : /^(просп|пр-т|пр\.)/.test(t) ? 'просп' : t.startsWith('пл') ? 'пл'
+      : /^(бул|б-р)/.test(t) ? 'бул' : t.startsWith('наб') ? 'наб' : t.startsWith('вул') ? 'вул' : t;
+  };
+  function bestStreet(arr, road) {
+    const want = norm(core(road)), ww = want.split(' '), wk = kind(road);
+    const score = x => {
+      if (/^ріг/i.test(x.name)) return -1;
+      const c = norm(core(x.name));
+      const t = kind(x.name) === wk ? 0.5 : 0;
+      if (c === want) return 3 + t;
+      if (c.endsWith(' ' + want) || want.endsWith(' ' + c)) return 2 + t; // «Усенка» ↔ «Павла Усенка»
+      return ww.every(w => c.split(' ').includes(w)) ? 1 + t : 0;
+    };
+    const sc = arr.map(x => [score(x), x]).sort((a, b) => b[0] - a[0]);
+    if (!sc.length || sc[0][0] < 1) return null;
+    return sc.filter(x => x[0] === sc[0][0]).length === 1 ? sc[0][1] : null;
+  }
+
   /* ── «Знайти мою адресу» за GPS ── */
   const gps = $('#gps');
   if (!navigator.geolocation) gps.hidden = true;
   gps.addEventListener('click', () => {
     setHint('Визначаємо, де ви…');
     gps.disabled = true;
-    navigator.geolocation.getCurrentPosition(async pos => {
+    const fail = t => { gps.disabled = false; setHint(t, true); };
+    const ask = high => navigator.geolocation.getCurrentPosition(async pos => {
       try {
         const { latitude: lat, longitude: lon } = pos.coords;
+        setHint('Шукаємо адресу за координатами…');
         const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1&accept-language=uk`);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
         const j = await r.json(), a = j.address || {};
-        const road = a.road || a.pedestrian || a.residential || '';
-        if (!road) { setHint('Не вдалося визначити вулицю. Введіть адресу вручну.', true); return; }
-        street.value = road;
-        const arr = await searchStreets(road);
-        if (arr && arr.length) {
-          const want = norm(core(road));
-          const hit = arr.find(x => norm(core(x.name)) === want) || (arr.length === 1 ? arr[0] : null);
-          if (hit) {
-            sBox.hide(); pickStreet(hit);
-            if (a.house_number) {
-              house.value = a.house_number;
-              const hs = await searchHouses(a.house_number);
-              const exact = hs && hs.filter(h => h.value.toLowerCase() === String(a.house_number).toLowerCase());
-              if (exact && exact.length === 1) { hBox.hide(); pickHouse(exact[0]); }
-            }
-          }
+        const city = a.city || a.town || a.village || '';
+        if (city && !/дніпро/i.test(city)) return fail(`Схоже, ви зараз не в Дніпрі (${city}). Введіть адресу вручну.`);
+        const road = a.road || a.pedestrian || a.residential || a.footway || '';
+        if (!road) return fail('Поруч не знайшли вулиці. Введіть адресу вручну.');
+        const found = road + (a.house_number ? ', ' + a.house_number : '');
+        // спершу повна назва, потім найдовше слово з неї
+        const words = core(road).split(' ').sort((x, y) => y.length - x.length);
+        let arr = [], q = core(road);
+        street.value = q; arr = (await searchStreets(q)) || [];
+        if (!arr.length && words[0] && words[0] !== q) { q = words[0]; street.value = q; arr = (await searchStreets(q)) || []; }
+        const hit = bestStreet(arr, road);
+        if (!hit) {
+          gps.disabled = false;
+          if (arr.length) { street.focus(); setHint(`Ваша адреса: ${found}. Оберіть свою вулицю зі списку.`); }
+          else setHint(`Ваша адреса: ${found}. Такої вулиці немає у списку оператора — спробуйте ввести стару назву.`, true);
+          return;
         }
-      } catch (e) { setHint('Не вдалося визначити адресу. Введіть її вручну.', true); }
-      finally { gps.disabled = false; }
-    }, () => { gps.disabled = false; setHint('Немає доступу до геолокації. Введіть адресу вручну.', true); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+        sBox.hide(); pickStreet(hit);
+        if (a.house_number) {
+          house.value = a.house_number;
+          const hs = (await searchHouses(a.house_number)) || [];
+          const hn = String(a.house_number).toLowerCase().replace(/\s+/g, '');
+          const exact = hs.filter(h => h.value.toLowerCase().replace(/\s+/g, '') === hn);
+          if (exact.length === 1) { hBox.hide(); pickHouse(exact[0]); }
+          else { house.focus(); setHint(`Ваша адреса: ${found}. Оберіть будинок (або свій ввід) зі списку.`); }
+        } else { house.focus(); setHint(`Знайшли вулицю: ${hit.name}. Уведіть номер будинку.`); }
+        gps.disabled = false;
+      } catch (e) { fail('Не вдалося визначити адресу за координатами. Введіть її вручну.'); }
+    }, err => {
+      // без GPS (комп’ютер) точний режим часто не встигає — пробуємо ще раз звичайним
+      if (high && err.code !== 1) { ask(false); return; }
+      fail(err.code === 1 ? 'Браузер не дозволив доступ до місцезнаходження. Дозвольте його в налаштуваннях сайту (значок 🔒 біля адреси) і спробуйте ще раз.'
+        : err.code === 2 ? 'Не вдалося визначити місцезнаходження. Перевірте, чи ввімкнено службу розташування на пристрої (у Windows: Параметри → Конфіденційність → Розташування).'
+        : 'Місцезнаходження визначається задовго. Спробуйте ще раз або введіть адресу вручну.');
+    }, { enableHighAccuracy: high, timeout: high ? 10000 : 20000, maximumAge: 300000 });
+    ask(true);
   });
 })();
