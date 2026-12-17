@@ -96,6 +96,15 @@ const places = {
 };
 
 /* картка графіка для місця {op, qk, label} */
+/* контакти конкретного будинку з CONFIG.contacts (за підписом «вул. Моніторна, 10») */
+const lc = s => String(s || '').toLowerCase().replace(/[’'`ʼ]/g, '').replace(/\s+/g, ' ').trim();
+const fmtTel = t => t.replace(/^\+380(\d{2})(\d{3})(\d{2})(\d{2})$/, '+380 $1 $2 $3 $4');
+function contactsFor(label) {
+  const m = lc(label).match(/^(.*),\s*([^,]+)$/); if (!m) return [];
+  const words = m[1].split(' '), house = m[2].replace(/\s+/g, '');
+  return ((window.CONFIG || {}).contacts || []).filter(x =>
+    lc(x.house).replace(/\s+/g, '') === house && lc(x.street).split(' ').every(w => words.includes(w)));
+}
 function placeCard(p, mode, idx) {
   const k = kyiv(), s = stateNow(p.op, p.qk);
   const dT = dayFor(p.op, p.qk, k.date), dM = dayFor(p.op, p.qk, k.tomorrow);
@@ -114,6 +123,7 @@ function placeCard(p, mode, idx) {
   return `<div class="card place${mode === 'ans' ? ' ans' : ''}">
     <div class="myhead"><div><h2 class="ptitle">${title}</h2><span class="who">${sub}</span></div><div class="acts">${acts}</div></div>
     ${st}
+    ${contactsFor(p.label).map(x => `<a class="pcontact" href="tel:${esc(x.phone)}"><span class="ico">🔧</span><span><span class="r">${esc(x.role)}</span><b>${esc(fmtTel(x.phone))}</b></span><span class="call">Подзвонити</span></a>`).join('')}
     ${block('Сьогодні, ' + dayName(k.date), dT, k.min)}
     ${block('Завтра, ' + dayName(k.tomorrow), dM, null)}
     <p class="pfoot"><button type="button" class="lnk" data-act="share" data-q="${p.op}:${esc(p.qk)}">📤 Надіслати графік сусідам</button></p></div>`;

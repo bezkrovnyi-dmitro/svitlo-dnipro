@@ -542,3 +542,12 @@ main.page{flex:1;width:100%}
 .qsubs{border-top:1px solid #0000001a}
 .qsubs button{background:#141519;color:var(--on);border-radius:10px;padding:5px 11px}
 .qc.off .qsubs button{background:var(--on);color:#141519}
+
+/* контакт будинку в картці адреси */
+.pcontact{display:flex;align-items:center;gap:12px;margin:12px 0 4px;padding:10px 14px;border-radius:14px;background:#eef4ff;border:1px solid #cfdcf5;color:#132643;text-decoration:none}
+.pcontact:hover{background:#e3edff}
+.pcontact .ico{font-size:22px}
+.pcontact .r{display:block;font-size:12.5px;color:#5a6b86}
+.pcontact b{font-size:17px;letter-spacing:.2px;white-space:nowrap}
+.pcontact .call{margin-left:auto;padding:6px 12px;border-radius:999px;background:#132643;color:#ffd23f;font-weight:700;font-size:13px;white-space:nowrap}
+@media (max-width:420px){.pcontact .call{display:none}}
