@@ -774,3 +774,8 @@ body{background:
   .trq{flex:1 1 auto;width:100%}
 }
 .routes{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+
+/* непомітна позначка часу оновлення під меню */
+.upd{margin:-8px 2px 10px;text-align:right;font-size:.8rem;color:#8a8ea8}
+.upd[hidden]{display:none}
+@media(max-width:640px){.upd{margin:-10px 0 8px;font-size:.75rem}}

@@ -284,6 +284,19 @@ function renderSrc() {
   const t = iso => iso ? new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)) : '—';
   const ups = OPS.filter(o => S.operators[o]).map(o => `${esc(opShort(o))}: ${t(S.operators[o].updated)}${S.operators[o].stale ? ' (не вдалося оновити)' : ''}`).join(' · ');
   el.innerHTML = `Дані: <a href="${esc(S.source)}" target="_blank" rel="noopener">YASNO</a> (ДТЕК Дніпровські електромережі, ЦЕК). Графік змінено: ${ups}.`;
+  // непомітна позначка під меню: коли востаннє оновлювався графік
+  const upd = $('#upd');
+  if (upd) {
+    const last = OPS.map(o => S.operators[o] && S.operators[o].updated).filter(Boolean).sort().pop();
+    const d = last && new Date(last);
+    if (d) {
+      const k = kyiv(), day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(d);
+      const tm = new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit' }).format(d);
+      const when = day === k.date ? 'сьогодні о ' + tm : new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'long' }).format(d) + ' о ' + tm;
+      upd.textContent = 'Оператор оновив графік ' + when + (OPS.some(o => S.operators[o] && S.operators[o].stale) ? ' · не вдалося перевірити' : '');
+      upd.hidden = false;
+    }
+  }
 }
 
 /* ───────── завантаження ───────── */
