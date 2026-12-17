@@ -56,29 +56,43 @@ const defaultQueues = () => {
   const LANDMARK = (cx, xmas) => {
     const x = v => (cx + v).toFixed(1);
     const y = v => (B - v).toFixed(1);
-    // «Парус»: висока вежа з вітрилом зверху
-    let parusWin = '';
-    for (let r = 0; r < 7; r++) for (let c = 0; c < 3; c++) parusWin += `M${x(-76 + c * 6)} ${y(64 - r * 9)}h3v4h-3z`;
+    // «Парус»: вежа, чий дах — вітрило. Ліва стіна найвища, дах плавно спадає праворуч.
+    const PL = -88, PW = 30, PR = PL + PW, PTOP = 80, PLOW = 54;
+    const sail = `C${x(PL + 14)} ${y(PTOP - 1)} ${x(PR - 2)} ${y(PLOW + 16)} ${x(PR)} ${y(PLOW)}`;
+    const roofAt = t => PTOP - (PTOP - PLOW) * Math.pow(t, 1.6); // висота даху на частці t ширини
+    let parusWin = '', parusLit = '';
+    for (let hh = PTOP - 6; hh > 8; hh -= 7) for (let c = 0; c < 4; c++) {
+      const wx = PL + 4 + c * 6.5;
+      if (hh + 2 > roofAt((wx + 3 - PL) / PW)) continue; // вікно не вилазить за дах
+      const d = `M${x(wx)} ${y(hh)}h3v4h-3z`;
+      if (R(hh, c + 40) < .08) parusLit += d; else parusWin += d;
+    }
     const parus =
-      `<g class="parus"><path d="M${x(-79)} ${B}V${y(66)}h22V${B}z" fill="#2e3a57"/>` +
-      `<path d="M${x(-79)} ${y(66)}C${x(-77)} ${y(76)} ${x(-66)} ${y(80)} ${x(-57)} ${y(82)}V${y(66)}z" fill="#3b4970"/>` +
-      `<path d="M${x(-57)} ${y(82)}v-6" stroke="#55648c" stroke-width="1"/>` +
-      `<path d="${parusWin}" fill="#1f2840"/>` +
-      `<rect x="${x(-82)}" y="0" width="28" height="${B}" fill="transparent"/></g>`;
-    // острів з деревами і церквою
+      `<g class="parus"><path d="M${x(PL)} ${B}V${y(PTOP)}${sail}V${B}z" fill="#2f3b5a"/>` +
+      `<path d="M${x(PL)} ${B}V${y(PTOP)}h3V${B}z" fill="#3c4a72"/>` +
+      `<path d="M${x(PL)} ${y(PTOP)}${sail}" fill="none" stroke="#6a7cae" stroke-width="1.1"/>` +
+      `<path d="${parusWin}" fill="#1f2840"/><path d="${parusLit}" fill="#ffd23f" opacity=".55"/>` +
+      `<rect x="${x(PL - 3)}" y="${y(PTOP + 4)}" width="${PW + 6}" height="${PTOP + 4}" fill="transparent"/></g>`;
+    // Монастирський острів: дерева позаду церкви
     const island =
-      `<path d="M${x(-14)} ${B}q20-7 40-8t46 8z" fill="#22314e"/>` +
-      `<g fill="#1d2b45"><circle cx="${x(-6)}" cy="${y(5)}" r="5"/><circle cx="${x(1)}" cy="${y(7)}" r="6"/><circle cx="${x(52)}" cy="${y(6)}" r="5.5"/><circle cx="${x(60)}" cy="${y(4)}" r="4"/></g>`;
+      `<path d="M${x(-14)} ${B}Q${x(0)} ${y(5)} ${x(14)} ${y(4)}H${x(40)}Q${x(56)} ${y(5)} ${x(68)} ${B}z" fill="#24345a"/>` +
+      `<g fill="#1c2a47"><circle cx="${x(-2)}" cy="${y(6)}" r="4.5"/><circle cx="${x(4)}" cy="${y(8)}" r="4"/><circle cx="${x(50)}" cy="${y(7)}" r="4.5"/><circle cx="${x(57)}" cy="${y(5.5)}" r="3.5"/></g>`;
+    // Свято-Миколаївська церква: світлі стіни, золоті бані
     const church =
-      `<g class="church"><path d="M${x(12)} ${B - 4}V${y(20)}h28V${B - 4}z" fill="#3a4870"/>` +
-      `<path d="M${x(20)} ${y(20)}v-8h12v8z" fill="#3a4870"/>` +
-      `<path d="M${x(20)} ${y(28)}c0-6 6-7 6-12c0 5 6 6 6 12z" fill="#e9b949"/>` +
-      `<path d="M${x(26)} ${y(40)}v-6M${x(24)} ${y(37.5)}h4" stroke="#e9b949" stroke-width="1.1"/>` +
-      `<path d="M${x(12)} ${y(20)}c0-3 3-4 3-6c0 2 3 3 3 6zM${x(34)} ${y(20)}c0-3 3-4 3-6c0 2 3 3 3 6z" fill="#d9a93c"/>` +
-      `<path d="M${x(17)} ${y(14)}a2 2 0 0 1 4 0v5h-4zM${x(24)} ${y(14)}a2 2 0 0 1 4 0v5h-4zM${x(31)} ${y(14)}a2 2 0 0 1 4 0v5h-4z" fill="#ffd98a" opacity=".9"/>` +
-      `<rect x="${x(10)}" y="${y(42)}" width="32" height="42" fill="transparent"/></g>`;
+      `<g class="church">` +
+      `<path d="M${x(8)} ${B}V${y(19)}h36V${B}z" fill="#55658f"/>` + // стіни
+      `<path d="M${x(6.5)} ${y(19)}v-1.6h39v1.6z" fill="#6c7ca8"/>` + // карниз
+      `<path d="M${x(19)} ${y(20.6)}v-7h14v7z" fill="#5d6d98"/>` + // барабан
+      `<path d="M${x(19)} ${y(27.6)}c0-7 7-8 7-14c0 6 7 7 7 14z" fill="#f0c04f"/>` + // головна баня
+      `<path d="M${x(26)} ${y(41.6)}v-6M${x(23.8)} ${y(45.6)}h4.4" stroke="#f0c04f" stroke-width="1.2"/>` + // хрест
+      `<path d="M${x(8.5)} ${y(20.6)}v-3h6v3zM${x(37.5)} ${y(20.6)}v-3h6v3z" fill="#5d6d98"/>` + // вежечки
+      `<path d="M${x(8.5)} ${y(23.6)}c0-4 3-5 3-8.5c0 3.5 3 4.5 3 8.5zM${x(37.5)} ${y(23.6)}c0-4 3-5 3-8.5c0 3.5 3 4.5 3 8.5z" fill="#e3b244"/>` +
+      `<path d="M${x(11.5)} ${y(32.1)}v-3M${x(40.5)} ${y(32.1)}v-3" stroke="#e3b244" stroke-width=".9"/>` +
+      `<path d="M${x(13)} ${y(8)}v-6a2.5 2.5 0 0 1 5 0v6zM${x(23.5)} ${y(8)}v-7a2.5 2.5 0 0 1 5 0v7zM${x(34)} ${y(8)}v-6a2.5 2.5 0 0 1 5 0v6z" fill="#ffd98a"/>` + // вікна
+      `<rect x="${x(5)}" y="${y(44)}" width="42" height="41" fill="transparent"/></g>`;
     const snowCap = xmas
-      ? `<path d="M${x(12)} ${y(20)}h28v2h-28zM${x(-79)} ${y(66)}C${x(-77)} ${y(76)} ${x(-66)} ${y(80)} ${x(-57)} ${y(82)}v2.2C${x(-66)} ${y(78)} ${x(-77)} ${y(72)} ${x(-79)} ${y(64)}z" fill="#eef3f8" opacity=".9"/>`
+      ? `<path d="M${x(6.5)} ${y(20.6)}h39v-1.8h-39z" fill="#eef3f8" opacity=".9"/>` +
+        `<path d="M${x(PL)} ${y(PTOP)}${sail}" fill="none" stroke="#eef3f8" stroke-width="2" opacity=".85"/>`
       : '';
     // ліхтар на набережній
     const lamp =
@@ -184,13 +198,7 @@ const defaultQueues = () => {
     if (e.target.closest('.parus')) { buzz(); say(e.clientX, '«Парус» — йому світло не потрібне 😄'); return; }
     if (e.target.closest('.church')) { buzz(); say(e.clientX, 'Свято-Миколаївська церква на Монастирському острові ✨'); return; }
     const h = e.target.closest('.hz');
-    if (h && !busy) {
-      touched = Date.now(); buzz();
-      const isOff = h.classList.toggle('off');
-      const q = (window.SKYQUEUES || defaultQueues()).find(x => x.id === h.dataset.q);
-      const s = info(h.dataset.q);
-      say(e.clientX, (q ? q.label : 'Черга') + (isOff ? ' — клац, темно' : ' — клац, світло') + (s && s.t ? ' · ' + s.t : ''));
-    }
+    if (h && !busy) { touched = Date.now(); buzz(); h.classList.toggle('off'); } // просто клац — без підказок
   });
 
   let lastW = 0;

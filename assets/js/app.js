@@ -62,8 +62,7 @@ window.SKYQ = id => {
   if (!S) return null;
   const [op, qk] = id.split(':'); const s = stateNow(op, qk);
   if (s.unknown) return null;
-  if (s.off) return { off: true, t: 'за графіком світла немає до ' + endStr(s.until) };
-  return { off: false, t: s.from != null ? 'за графіком світло є до ' + endStr(s.from) : 'відключень за графіком більше немає' };
+  return { off: !!s.off };
 };
 
 /* ───────── смуга доби ───────── */
@@ -93,7 +92,7 @@ function renderPicker() {
     <p class="muted small" style="margin:0">Спершу оператора, потім номер черги. Ми запам’ятаємо вибір на цьому пристрої.</p>
     <div class="seg wide" data-role="op">${opsBtns}</div>
     <div class="qgrid">${grid}</div>
-    <p class="howto">Не знаєте свою чергу? Знайдіть свою адресу на сайті <a href="https://yasno.ua" target="_blank" rel="noopener">YASNO</a> — там вказано і оператора, і чергу.${cur ? ' <button type="button" class="lnk" data-act="cancel">Скасувати</button>' : ''}</p></div>`;
+    <p class="howto">Не знаєте свою чергу? Знайдіть свою адресу на сайті <a href="https://yasno.ua" target="_blank" rel="noopener">YASNO</a> — там вказано і оператора, і чергу.${cur ? ' <button type="button" class="lnk" data-act="cancel">Скасувати</button> · <button type="button" class="lnk rm" data-act="remove">Прибрати мою чергу</button>' : ''}</p></div>`;
 }
 
 function renderMine(m) {
@@ -104,7 +103,7 @@ function renderMine(m) {
   else if (s.off) st = `<div class="st off"><span class="ico">🕯️</span><div><b>Світла немає</b><span class="sub">за графіком до ${endStr(s.until)}</span><div class="left">ще ${dur(s.left)}</div></div></div>`;
   else st = `<div class="st on"><span class="ico">💡</span><div><b>Світло є</b><span class="sub">${s.from != null ? 'наступне відключення ' + (s.from >= 1440 ? 'завтра о ' + hhmm(s.from - 1440) : 'о ' + hhmm(s.from)) : 'відключень за графіком більше немає'}</span>${s.left != null ? `<div class="left">ще ${dur(s.left)}${s.maybe ? ' · можливе відключення' : ''}</div>` : ''}</div></div>`;
   const block = (title, d, nowMin) => `<div class="dayblk"><h3>${title}</h3>${bar(d, nowMin)}${ticks()}${hasPlan(d) ? (d.off.length ? ivList(d, nowMin) : '<p class="note">Відключень не заплановано.</p>') : `<p class="note">${esc(statusText(d))}</p>`}</div>`;
-  return `<div class="card"><div class="myhead"><span class="who">${esc(opShort(m.op))} · черга <b>${esc(m.qk)}</b></span><button type="button" class="lnk" data-act="change">Змінити чергу</button></div>
+  return `<div class="card"><div class="myhead"><span class="who">${esc(opShort(m.op))} · черга <b>${esc(m.qk)}</b></span><span class="acts"><button type="button" class="lnk" data-act="change">Змінити</button><button type="button" class="lnk rm" data-act="remove">Прибрати</button></span></div>
     ${st}
     ${block('Сьогодні, ' + dayName(k.date), dT, k.min)}
     ${block('Завтра, ' + dayName(k.tomorrow), dM, null)}</div>`;
@@ -123,6 +122,7 @@ $('#my').addEventListener('click', e => {
   if (b.dataset.q) { store.set('my-queue', b.dataset.q); picking = false; pickOp = null; renderMy(); renderAll(); return; }
   if (b.dataset.act === 'change') { picking = true; renderMy(); return; }
   if (b.dataset.act === 'cancel') { picking = false; pickOp = null; renderMy(); }
+  if (b.dataset.act === 'remove') { store.set('my-queue', null); picking = false; pickOp = null; renderMy(); renderAll(); }
 });
 
 /* кнопка-статус у шапці */

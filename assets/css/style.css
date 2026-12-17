@@ -42,7 +42,8 @@ button{font:inherit;color:inherit}
 
 .fsz{position:absolute;right:16px;top:0;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:6px 12px;background:#ffffff14;color:#e6eaf5;cursor:pointer;font-weight:600;font-size:14px}
 .fsz[aria-pressed="true"]{background:var(--on);color:#141519}
-@media(max-width:640px){.fsz .fl{display:none}.fsz{right:10px}.top h1{padding-inline:30px}.stars .moon{display:none}}
+@media(max-width:1000px){.fsz .fl{display:none}.top h1{padding-inline:44px}}
+@media(max-width:640px){.fsz{right:10px}.top h1{padding-inline:30px}.stars .moon{display:none}}
 
 .hchips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px!important}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:#ffffff1a;color:#f3f5fb;text-decoration:none;font-weight:600;font-size:16px;box-shadow:inset 0 0 0 1px #ffffff26}
@@ -150,3 +151,5 @@ main>section{margin-top:16px}
 .foot a{color:var(--on)}
 .foot p{margin:6px 0}
 .foot .muted{color:#8f9ab5}
+.myhead .acts{display:flex;gap:16px}
+.lnk.rm{color:var(--bad)}
